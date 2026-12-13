@@ -391,7 +391,46 @@ export async function createDropiShieldApp(options?: {
   // 2. Complete Dashboard Snapshot
   app.get('/api/state', async (_req: Request, res: Response) => {
     const catalog = await dropiQueue.getCatalogProducts();
-    const audit = rawDataset.baselineAuditSummary;
+    const isLiveProductionClean =
+      process.env.SANDBOX_MODE === 'false' && !process.env.VITEST;
+    const zeroAudit = {
+      totalOrdersAudited: evaluatedOrders.length,
+      grossRevenueBookedUsd: Number(
+        evaluatedOrders.reduce((acc, o) => acc + o.salePriceTotal, 0).toFixed(2)
+      ),
+      traditionalOperation: {
+        deliveredOrders: 0,
+        returnedOrders: 0,
+        effectiveDeliveryRatePct: 0,
+        lostRoundtripFreightUsd: 0,
+        wastedAdSpendOnStockoutsAndToxicCitiesUsd: 0,
+        netProfitRealInBankUsd: 0,
+        dailySupervisionMinutes: 0,
+        externalSaasMonthlyCostUsd: 0
+      },
+      withDropiShieldOs: {
+        greenAutoConfirmedOrders: evaluatedOrders.filter((o) => o.semaphore === 'VERDE').length,
+        upsell2xConversions: evaluatedOrders.filter((o) => o.upsell2xAccepted).length,
+        yellowValidatedAndDeliveredOrders: evaluatedOrders.filter((o) => o.semaphore === 'AMARILLO').length,
+        redBlockedCodOrders: evaluatedOrders.filter((o) => o.semaphore === 'ROJO').length,
+        redPivotedToPrepaid7PctOrders: evaluatedOrders.filter((o) => o.prepaidPivotAccepted).length,
+        novedadesRescuedUnder24hOrders: novedadesQueue.filter((n) => n.status === 'RESCATADA').length,
+        effectiveDeliveryRateOnDispatchedPct: 0,
+        savedEvitableFreightUsd: Number(sessionSavedFreightUsd.toFixed(2)),
+        rescuedPrepaidRevenueUsd: Number(
+          (sessionRescuedPrepaidUsd + sessionUpsell2xRevenueUsd).toFixed(2)
+        ),
+        adSpendProtectedByP0Usd: Number(sessionProtectedAdSpendUsd.toFixed(2)),
+        netProfitRealInBankUsd: 0,
+        netProfitLiftUsd: Number(
+          (sessionSavedFreightUsd + sessionRescuedPrepaidUsd + sessionUpsell2xRevenueUsd + sessionProtectedAdSpendUsd).toFixed(2)
+        ),
+        netProfitLiftPct: 0,
+        dailySupervisionMinutes: 0,
+        externalSaasMonthlyCostUsd: 0
+      }
+    };
+    const audit = isLiveProductionClean ? zeroAudit : rawDataset.baselineAuditSummary;
     res.json({
       metadata: rawDataset.metadata,
       sandboxMode: dropiQueue.isSandbox(),
@@ -404,19 +443,21 @@ export async function createDropiShieldApp(options?: {
         prepaidMethods: c.prepaidMethods
       })),
       kpis: {
-        savedFreightUsd: Number(
-          (audit.withDropiShieldOs.savedEvitableFreightUsd + sessionSavedFreightUsd).toFixed(2)
-        ),
-        rescuedPrepaidUsd: Number(
-          (
-            audit.withDropiShieldOs.rescuedPrepaidRevenueUsd +
-            sessionRescuedPrepaidUsd +
-            sessionUpsell2xRevenueUsd
-          ).toFixed(2)
-        ),
-        protectedAdSpendUsd: Number(
-          (audit.withDropiShieldOs.adSpendProtectedByP0Usd + sessionProtectedAdSpendUsd).toFixed(2)
-        ),
+        savedFreightUsd: isLiveProductionClean
+          ? Number(sessionSavedFreightUsd.toFixed(2))
+          : Number((audit.withDropiShieldOs.savedEvitableFreightUsd + sessionSavedFreightUsd).toFixed(2)),
+        rescuedPrepaidUsd: isLiveProductionClean
+          ? Number((sessionRescuedPrepaidUsd + sessionUpsell2xRevenueUsd).toFixed(2))
+          : Number(
+              (
+                audit.withDropiShieldOs.rescuedPrepaidRevenueUsd +
+                sessionRescuedPrepaidUsd +
+                sessionUpsell2xRevenueUsd
+              ).toFixed(2)
+            ),
+        protectedAdSpendUsd: isLiveProductionClean
+          ? Number(sessionProtectedAdSpendUsd.toFixed(2))
+          : Number((audit.withDropiShieldOs.adSpendProtectedByP0Usd + sessionProtectedAdSpendUsd).toFixed(2)),
         novedadesUnder24hCount: novedadesQueue.filter(
           (n) => n.isUnder24h && n.status === 'PENDIENTE_RESCATE'
         ).length,
@@ -448,7 +489,7 @@ export async function createDropiShieldApp(options?: {
         composioBridge.listAdSets(),
         getActiveCountry()
       ),
-      cityPerformance7d: rawDataset.cityPerformance7d,
+      cityPerformance7d: isLiveProductionClean ? [] : rawDataset.cityPerformance7d,
       whatsappFeed: whatsappService.getHistory().slice(0, 25),
       whatsappQr: whatsappQrBridge.getSnapshot(),
       telegramFeed: telegramBot.getSentLog().slice(0, 20),
