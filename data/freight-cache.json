@@ -1,0 +1,677 @@
+{
+  "EC:quito:qty1:std": {
+    "quotes": [
+      {
+        "courier": "Laar Courier",
+        "city": "Quito",
+        "province": "Pichincha",
+        "outboundFreight": 5,
+        "returnPenaltyFreight": 2.5,
+        "totalReturnLossFreight": 7.5,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.84,
+        "cached": false
+      },
+      {
+        "courier": "Servientrega",
+        "city": "Quito",
+        "province": "Pichincha",
+        "outboundFreight": 5.3,
+        "returnPenaltyFreight": 2.5,
+        "totalReturnLossFreight": 7.8,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.84,
+        "cached": false
+      }
+    ],
+    "expiresAt": 1797181336692
+  },
+  "EC:manta:qty1:std": {
+    "quotes": [
+      {
+        "courier": "Servientrega",
+        "city": "Manta",
+        "province": "Manabí",
+        "outboundFreight": 5.6,
+        "returnPenaltyFreight": 2.8,
+        "totalReturnLossFreight": 8.4,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.72,
+        "cached": false
+      },
+      {
+        "courier": "Laar Courier",
+        "city": "Manta",
+        "province": "Manabí",
+        "outboundFreight": 5.94,
+        "returnPenaltyFreight": 2.8,
+        "totalReturnLossFreight": 8.74,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.72,
+        "cached": false
+      }
+    ],
+    "expiresAt": 1797181336693
+  },
+  "EC:esmeraldas:qty1:std": {
+    "quotes": [
+      {
+        "courier": "Servientrega",
+        "city": "Esmeraldas",
+        "province": "Esmeraldas",
+        "outboundFreight": 6.9,
+        "returnPenaltyFreight": 3.5,
+        "totalReturnLossFreight": 10.4,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.54,
+        "cached": false
+      },
+      {
+        "courier": "Laar Courier",
+        "city": "Esmeraldas",
+        "province": "Esmeraldas",
+        "outboundFreight": 7.31,
+        "returnPenaltyFreight": 3.5,
+        "totalReturnLossFreight": 10.81,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.54,
+        "cached": false
+      }
+    ],
+    "expiresAt": 1797181336714
+  },
+  "EC:cuenca:qty1:std": {
+    "quotes": [
+      {
+        "courier": "Laar Courier",
+        "city": "Cuenca",
+        "province": "Azuay",
+        "outboundFreight": 5.4,
+        "returnPenaltyFreight": 2.7,
+        "totalReturnLossFreight": 8.1,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.86,
+        "cached": false
+      },
+      {
+        "courier": "Servientrega",
+        "city": "Cuenca",
+        "province": "Azuay",
+        "outboundFreight": 5.72,
+        "returnPenaltyFreight": 2.7,
+        "totalReturnLossFreight": 8.42,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.86,
+        "cached": false
+      }
+    ],
+    "expiresAt": 1797181336716
+  },
+  "EC:quito:qty1:5": {
+    "quotes": [
+      {
+        "courier": "Laar Courier",
+        "city": "Quito",
+        "province": "Pichincha",
+        "outboundFreight": 5,
+        "returnPenaltyFreight": 2.5,
+        "totalReturnLossFreight": 7.5,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.84,
+        "cached": false
+      },
+      {
+        "courier": "Servientrega",
+        "city": "Quito",
+        "province": "Pichincha",
+        "outboundFreight": 5.3,
+        "returnPenaltyFreight": 2.5,
+        "totalReturnLossFreight": 7.8,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.84,
+        "cached": false
+      }
+    ],
+    "expiresAt": 1797181336741
+  },
+  "EC:quito:qty2:std": {
+    "quotes": [
+      {
+        "courier": "Laar Courier",
+        "city": "Quito",
+        "province": "Pichincha",
+        "outboundFreight": 5.4,
+        "returnPenaltyFreight": 2.7,
+        "totalReturnLossFreight": 8.1,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.84,
+        "cached": false
+      },
+      {
+        "courier": "Servientrega",
+        "city": "Quito",
+        "province": "Pichincha",
+        "outboundFreight": 5.72,
+        "returnPenaltyFreight": 2.7,
+        "totalReturnLossFreight": 8.42,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.84,
+        "cached": false
+      }
+    ],
+    "expiresAt": 1797181336788
+  },
+  "EC:quito:qty3:std": {
+    "quotes": [
+      {
+        "courier": "Laar Courier",
+        "city": "Quito",
+        "province": "Pichincha",
+        "outboundFreight": 5.75,
+        "returnPenaltyFreight": 2.88,
+        "totalReturnLossFreight": 8.63,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.84,
+        "cached": false
+      },
+      {
+        "courier": "Servientrega",
+        "city": "Quito",
+        "province": "Pichincha",
+        "outboundFreight": 6.09,
+        "returnPenaltyFreight": 2.88,
+        "totalReturnLossFreight": 8.97,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.84,
+        "cached": false
+      }
+    ],
+    "expiresAt": 1797181336791
+  },
+  "EC:guayaquil:qty1:std": {
+    "quotes": [
+      {
+        "courier": "Servientrega",
+        "city": "Guayaquil",
+        "province": "Guayas",
+        "outboundFreight": 4.8,
+        "returnPenaltyFreight": 2.4,
+        "totalReturnLossFreight": 7.2,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.82,
+        "cached": false
+      },
+      {
+        "courier": "Laar Courier",
+        "city": "Guayaquil",
+        "province": "Guayas",
+        "outboundFreight": 5.09,
+        "returnPenaltyFreight": 2.4,
+        "totalReturnLossFreight": 7.49,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.82,
+        "cached": false
+      }
+    ],
+    "expiresAt": 1797181336793
+  },
+  "EC:guayaquil:qty2:std": {
+    "quotes": [
+      {
+        "courier": "Servientrega",
+        "city": "Guayaquil",
+        "province": "Guayas",
+        "outboundFreight": 5.18,
+        "returnPenaltyFreight": 2.59,
+        "totalReturnLossFreight": 7.77,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.82,
+        "cached": false
+      },
+      {
+        "courier": "Laar Courier",
+        "city": "Guayaquil",
+        "province": "Guayas",
+        "outboundFreight": 5.49,
+        "returnPenaltyFreight": 2.59,
+        "totalReturnLossFreight": 8.08,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.82,
+        "cached": false
+      }
+    ],
+    "expiresAt": 1797181336795
+  },
+  "EC:guayaquil:qty3:std": {
+    "quotes": [
+      {
+        "courier": "Servientrega",
+        "city": "Guayaquil",
+        "province": "Guayas",
+        "outboundFreight": 5.52,
+        "returnPenaltyFreight": 2.76,
+        "totalReturnLossFreight": 8.28,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.82,
+        "cached": false
+      },
+      {
+        "courier": "Laar Courier",
+        "city": "Guayaquil",
+        "province": "Guayas",
+        "outboundFreight": 5.85,
+        "returnPenaltyFreight": 2.76,
+        "totalReturnLossFreight": 8.61,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.82,
+        "cached": false
+      }
+    ],
+    "expiresAt": 1797181336797
+  },
+  "EC:cuenca:qty2:std": {
+    "quotes": [
+      {
+        "courier": "Laar Courier",
+        "city": "Cuenca",
+        "province": "Azuay",
+        "outboundFreight": 5.83,
+        "returnPenaltyFreight": 2.92,
+        "totalReturnLossFreight": 8.75,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.86,
+        "cached": false
+      },
+      {
+        "courier": "Servientrega",
+        "city": "Cuenca",
+        "province": "Azuay",
+        "outboundFreight": 6.18,
+        "returnPenaltyFreight": 2.92,
+        "totalReturnLossFreight": 9.1,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.86,
+        "cached": false
+      }
+    ],
+    "expiresAt": 1797181336799
+  },
+  "EC:cuenca:qty3:std": {
+    "quotes": [
+      {
+        "courier": "Laar Courier",
+        "city": "Cuenca",
+        "province": "Azuay",
+        "outboundFreight": 6.21,
+        "returnPenaltyFreight": 3.1,
+        "totalReturnLossFreight": 9.31,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.86,
+        "cached": false
+      },
+      {
+        "courier": "Servientrega",
+        "city": "Cuenca",
+        "province": "Azuay",
+        "outboundFreight": 6.58,
+        "returnPenaltyFreight": 3.1,
+        "totalReturnLossFreight": 9.68,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.86,
+        "cached": false
+      }
+    ],
+    "expiresAt": 1797181336801
+  },
+  "EC:ambato:qty1:std": {
+    "quotes": [
+      {
+        "courier": "Servientrega",
+        "city": "Ambato",
+        "province": "Tungurahua",
+        "outboundFreight": 5.3,
+        "returnPenaltyFreight": 2.6,
+        "totalReturnLossFreight": 7.9,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.81,
+        "cached": false
+      },
+      {
+        "courier": "Laar Courier",
+        "city": "Ambato",
+        "province": "Tungurahua",
+        "outboundFreight": 5.62,
+        "returnPenaltyFreight": 2.6,
+        "totalReturnLossFreight": 8.22,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.81,
+        "cached": false
+      }
+    ],
+    "expiresAt": 1797181336803
+  },
+  "EC:ambato:qty2:std": {
+    "quotes": [
+      {
+        "courier": "Servientrega",
+        "city": "Ambato",
+        "province": "Tungurahua",
+        "outboundFreight": 5.72,
+        "returnPenaltyFreight": 2.81,
+        "totalReturnLossFreight": 8.53,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.81,
+        "cached": false
+      },
+      {
+        "courier": "Laar Courier",
+        "city": "Ambato",
+        "province": "Tungurahua",
+        "outboundFreight": 6.06,
+        "returnPenaltyFreight": 2.81,
+        "totalReturnLossFreight": 8.87,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.81,
+        "cached": false
+      }
+    ],
+    "expiresAt": 1797181336806
+  },
+  "EC:ambato:qty3:std": {
+    "quotes": [
+      {
+        "courier": "Servientrega",
+        "city": "Ambato",
+        "province": "Tungurahua",
+        "outboundFreight": 6.09,
+        "returnPenaltyFreight": 2.99,
+        "totalReturnLossFreight": 9.08,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.81,
+        "cached": false
+      },
+      {
+        "courier": "Laar Courier",
+        "city": "Ambato",
+        "province": "Tungurahua",
+        "outboundFreight": 6.46,
+        "returnPenaltyFreight": 2.99,
+        "totalReturnLossFreight": 9.45,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.81,
+        "cached": false
+      }
+    ],
+    "expiresAt": 1797181336808
+  },
+  "EC:manta:qty2:std": {
+    "quotes": [
+      {
+        "courier": "Servientrega",
+        "city": "Manta",
+        "province": "Manabí",
+        "outboundFreight": 6.05,
+        "returnPenaltyFreight": 3.02,
+        "totalReturnLossFreight": 9.07,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.72,
+        "cached": false
+      },
+      {
+        "courier": "Laar Courier",
+        "city": "Manta",
+        "province": "Manabí",
+        "outboundFreight": 6.41,
+        "returnPenaltyFreight": 3.02,
+        "totalReturnLossFreight": 9.43,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.72,
+        "cached": false
+      }
+    ],
+    "expiresAt": 1797181336810
+  },
+  "EC:manta:qty3:std": {
+    "quotes": [
+      {
+        "courier": "Servientrega",
+        "city": "Manta",
+        "province": "Manabí",
+        "outboundFreight": 6.44,
+        "returnPenaltyFreight": 3.22,
+        "totalReturnLossFreight": 9.66,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.72,
+        "cached": false
+      },
+      {
+        "courier": "Laar Courier",
+        "city": "Manta",
+        "province": "Manabí",
+        "outboundFreight": 6.83,
+        "returnPenaltyFreight": 3.22,
+        "totalReturnLossFreight": 10.05,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.72,
+        "cached": false
+      }
+    ],
+    "expiresAt": 1797181336813
+  },
+  "EC:santo domingo:qty1:std": {
+    "quotes": [
+      {
+        "courier": "Laar Courier",
+        "city": "Santo Domingo",
+        "province": "Santo Domingo",
+        "outboundFreight": 5.5,
+        "returnPenaltyFreight": 2.8,
+        "totalReturnLossFreight": 8.3,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.74,
+        "cached": false
+      },
+      {
+        "courier": "Servientrega",
+        "city": "Santo Domingo",
+        "province": "Santo Domingo",
+        "outboundFreight": 5.83,
+        "returnPenaltyFreight": 2.8,
+        "totalReturnLossFreight": 8.63,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.74,
+        "cached": false
+      }
+    ],
+    "expiresAt": 1797181336815
+  },
+  "EC:santo domingo:qty2:std": {
+    "quotes": [
+      {
+        "courier": "Laar Courier",
+        "city": "Santo Domingo",
+        "province": "Santo Domingo",
+        "outboundFreight": 5.94,
+        "returnPenaltyFreight": 3.02,
+        "totalReturnLossFreight": 8.96,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.74,
+        "cached": false
+      },
+      {
+        "courier": "Servientrega",
+        "city": "Santo Domingo",
+        "province": "Santo Domingo",
+        "outboundFreight": 6.3,
+        "returnPenaltyFreight": 3.02,
+        "totalReturnLossFreight": 9.32,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.74,
+        "cached": false
+      }
+    ],
+    "expiresAt": 1797181336817
+  },
+  "EC:santo domingo:qty3:std": {
+    "quotes": [
+      {
+        "courier": "Laar Courier",
+        "city": "Santo Domingo",
+        "province": "Santo Domingo",
+        "outboundFreight": 6.32,
+        "returnPenaltyFreight": 3.22,
+        "totalReturnLossFreight": 9.54,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.74,
+        "cached": false
+      },
+      {
+        "courier": "Servientrega",
+        "city": "Santo Domingo",
+        "province": "Santo Domingo",
+        "outboundFreight": 6.7,
+        "returnPenaltyFreight": 3.22,
+        "totalReturnLossFreight": 9.92,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.74,
+        "cached": false
+      }
+    ],
+    "expiresAt": 1797181336819
+  },
+  "EC:ibarra:qty1:std": {
+    "quotes": [
+      {
+        "courier": "Servientrega",
+        "city": "Ibarra",
+        "province": "Imbabura",
+        "outboundFreight": 5.6,
+        "returnPenaltyFreight": 2.8,
+        "totalReturnLossFreight": 8.4,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.79,
+        "cached": false
+      },
+      {
+        "courier": "Laar Courier",
+        "city": "Ibarra",
+        "province": "Imbabura",
+        "outboundFreight": 5.94,
+        "returnPenaltyFreight": 2.8,
+        "totalReturnLossFreight": 8.74,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.79,
+        "cached": false
+      }
+    ],
+    "expiresAt": 1797181336821
+  },
+  "EC:ibarra:qty2:std": {
+    "quotes": [
+      {
+        "courier": "Servientrega",
+        "city": "Ibarra",
+        "province": "Imbabura",
+        "outboundFreight": 6.05,
+        "returnPenaltyFreight": 3.02,
+        "totalReturnLossFreight": 9.07,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.79,
+        "cached": false
+      },
+      {
+        "courier": "Laar Courier",
+        "city": "Ibarra",
+        "province": "Imbabura",
+        "outboundFreight": 6.41,
+        "returnPenaltyFreight": 3.02,
+        "totalReturnLossFreight": 9.43,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.79,
+        "cached": false
+      }
+    ],
+    "expiresAt": 1797181336823
+  },
+  "EC:ibarra:qty3:std": {
+    "quotes": [
+      {
+        "courier": "Servientrega",
+        "city": "Ibarra",
+        "province": "Imbabura",
+        "outboundFreight": 6.44,
+        "returnPenaltyFreight": 3.22,
+        "totalReturnLossFreight": 9.66,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.79,
+        "cached": false
+      },
+      {
+        "courier": "Laar Courier",
+        "city": "Ibarra",
+        "province": "Imbabura",
+        "outboundFreight": 6.83,
+        "returnPenaltyFreight": 3.22,
+        "totalReturnLossFreight": 10.05,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.79,
+        "cached": false
+      }
+    ],
+    "expiresAt": 1797181336826
+  },
+  "EC:esmeraldas:qty2:std": {
+    "quotes": [
+      {
+        "courier": "Servientrega",
+        "city": "Esmeraldas",
+        "province": "Esmeraldas",
+        "outboundFreight": 7.45,
+        "returnPenaltyFreight": 3.78,
+        "totalReturnLossFreight": 11.23,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.54,
+        "cached": false
+      },
+      {
+        "courier": "Laar Courier",
+        "city": "Esmeraldas",
+        "province": "Esmeraldas",
+        "outboundFreight": 7.9,
+        "returnPenaltyFreight": 3.78,
+        "totalReturnLossFreight": 11.68,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.54,
+        "cached": false
+      }
+    ],
+    "expiresAt": 1797181336828
+  },
+  "EC:esmeraldas:qty3:std": {
+    "quotes": [
+      {
+        "courier": "Servientrega",
+        "city": "Esmeraldas",
+        "province": "Esmeraldas",
+        "outboundFreight": 7.93,
+        "returnPenaltyFreight": 4.02,
+        "totalReturnLossFreight": 11.95,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.54,
+        "cached": false
+      },
+      {
+        "courier": "Laar Courier",
+        "city": "Esmeraldas",
+        "province": "Esmeraldas",
+        "outboundFreight": 8.41,
+        "returnPenaltyFreight": 4.02,
+        "totalReturnLossFreight": 12.43,
+        "estimatedDays": "24-48h",
+        "historicCityDeliveryRate": 0.54,
+        "cached": false
+      }
+    ],
+    "expiresAt": 1797181336830
+  }
+}

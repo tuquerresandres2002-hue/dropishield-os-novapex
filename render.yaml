@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: dropishield-os-novapex
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22.14.0
+      - key: SANDBOX_MODE
+        value: "false"
+      - key: DROPI_COUNTRY_CODE
+        value: EC
+      - key: DROPI_SHOP_ID
+        value: "112023"
+      - key: STORE_BRAND_NAME
+        value: NOVAPEX Parfums
+      - key: SHOPIFY_STORE_DOMAIN
+        value: ymyrez-n4.myshopify.com
+      - key: DROPI_MCP_URL
+        value: https://mcp.dropi.co/mcp
+      - key: DROPI_OAUTH_AUTHORIZE_URL
+        value: https://mcp.dropi.co/login/authorize
+      - key: WA_PROVIDER
+        value: qr_bridge
+      - key: HITL_SIGNING_SECRET
+        generateValue: true

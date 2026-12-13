@@ -1,0 +1,12 @@
+node_modules/
+dist/
+web/dist/
+coverage/
+.env
+.env.local
+data/freight-cache.json
+data/oauth-session.json
+data/wa-qr-auth/
+*.log
+.DS_Store
+Thumbs.db

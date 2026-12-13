@@ -1,0 +1,185 @@
+{
+  "defaultCountry": "EC",
+  "countries": {
+    "EC": {
+      "code": "EC",
+      "name": "Ecuador",
+      "flag": "🇪🇨",
+      "currency": "USD",
+      "currencySymbol": "$",
+      "dropiDomain": "app.dropi.ec",
+      "prepaidMethods": "Banco Pichincha o Deuna",
+      "defaultCpa": 6.0,
+      "couriers": ["Servientrega", "Laar Courier", "Urbano Express"],
+      "mainCities": [
+        { "city": "Quito", "province": "Pichincha", "baseFreight": 5.0, "returnFreight": 2.5, "avgDeliveryRate": 0.84, "preferredCourier": "Laar Courier" },
+        { "city": "Guayaquil", "province": "Guayas", "baseFreight": 4.8, "returnFreight": 2.4, "avgDeliveryRate": 0.82, "preferredCourier": "Servientrega" },
+        { "city": "Cuenca", "province": "Azuay", "baseFreight": 5.4, "returnFreight": 2.7, "avgDeliveryRate": 0.86, "preferredCourier": "Laar Courier" },
+        { "city": "Ambato", "province": "Tungurahua", "baseFreight": 5.3, "returnFreight": 2.6, "avgDeliveryRate": 0.81, "preferredCourier": "Servientrega" },
+        { "city": "Manta", "province": "Manabí", "baseFreight": 5.6, "returnFreight": 2.8, "avgDeliveryRate": 0.72, "preferredCourier": "Servientrega" },
+        { "city": "Santo Domingo", "province": "Santo Domingo", "baseFreight": 5.5, "returnFreight": 2.8, "avgDeliveryRate": 0.74, "preferredCourier": "Laar Courier" },
+        { "city": "Ibarra", "province": "Imbabura", "baseFreight": 5.6, "returnFreight": 2.8, "avgDeliveryRate": 0.79, "preferredCourier": "Servientrega" },
+        { "city": "Esmeraldas", "province": "Esmeraldas", "baseFreight": 6.9, "returnFreight": 3.5, "avgDeliveryRate": 0.54, "preferredCourier": "Servientrega" }
+      ]
+    },
+    "CO": {
+      "code": "CO",
+      "name": "Colombia",
+      "flag": "🇨🇴",
+      "currency": "COP",
+      "currencySymbol": "$",
+      "dropiDomain": "app.dropi.co",
+      "prepaidMethods": "Nequi, Daviplata o PSE",
+      "defaultCpa": 22000,
+      "couriers": ["Envía", "Coordinadora", "Interrapidísimo", "Servientrega"],
+      "mainCities": [
+        { "city": "Bogotá", "province": "Cundinamarca", "baseFreight": 14500, "returnFreight": 7000, "avgDeliveryRate": 0.83, "preferredCourier": "Envía" },
+        { "city": "Medellín", "province": "Antioquia", "baseFreight": 14800, "returnFreight": 7200, "avgDeliveryRate": 0.85, "preferredCourier": "Coordinadora" },
+        { "city": "Cali", "province": "Valle del Cauca", "baseFreight": 15500, "returnFreight": 7500, "avgDeliveryRate": 0.79, "preferredCourier": "Interrapidísimo" },
+        { "city": "Barranquilla", "province": "Atlántico", "baseFreight": 16800, "returnFreight": 8200, "avgDeliveryRate": 0.74, "preferredCourier": "Envía" },
+        { "city": "Bucaramanga", "province": "Santander", "baseFreight": 15900, "returnFreight": 7800, "avgDeliveryRate": 0.81, "preferredCourier": "Coordinadora" }
+      ]
+    },
+    "MX": {
+      "code": "MX",
+      "name": "México",
+      "flag": "🇲🇽",
+      "currency": "MXN",
+      "currencySymbol": "$",
+      "dropiDomain": "app.dropi.mx",
+      "prepaidMethods": "Transferencia SPEI o Mercado Pago",
+      "defaultCpa": 110,
+      "couriers": ["99Minutos", "Estafeta", "J&T Express", "AMPM"],
+      "mainCities": [
+        { "city": "CDMX", "province": "Ciudad de México", "baseFreight": 115, "returnFreight": 58, "avgDeliveryRate": 0.84, "preferredCourier": "99Minutos" },
+        { "city": "Guadalajara", "province": "Jalisco", "baseFreight": 125, "returnFreight": 62, "avgDeliveryRate": 0.82, "preferredCourier": "J&T Express" },
+        { "city": "Monterrey", "province": "Nuevo León", "baseFreight": 128, "returnFreight": 64, "avgDeliveryRate": 0.85, "preferredCourier": "Estafeta" },
+        { "city": "Puebla", "province": "Puebla", "baseFreight": 122, "returnFreight": 60, "avgDeliveryRate": 0.79, "preferredCourier": "J&T Express" },
+        { "city": "Querétaro", "province": "Querétaro", "baseFreight": 120, "returnFreight": 60, "avgDeliveryRate": 0.83, "preferredCourier": "99Minutos" }
+      ]
+    },
+    "CL": {
+      "code": "CL",
+      "name": "Chile",
+      "flag": "🇨🇱",
+      "currency": "CLP",
+      "currencySymbol": "$",
+      "dropiDomain": "app.dropi.cl",
+      "prepaidMethods": "Transferencia CuentaRUT o Webpay",
+      "defaultCpa": 5200,
+      "couriers": ["Blue Express", "Chilexpress", "Starken"],
+      "mainCities": [
+        { "city": "Santiago", "province": "Región Metropolitana", "baseFreight": 4200, "returnFreight": 2100, "avgDeliveryRate": 0.86, "preferredCourier": "Blue Express" },
+        { "city": "Valparaíso", "province": "Valparaíso", "baseFreight": 4900, "returnFreight": 2450, "avgDeliveryRate": 0.82, "preferredCourier": "Blue Express" },
+        { "city": "Concepción", "province": "Biobío", "baseFreight": 5400, "returnFreight": 2700, "avgDeliveryRate": 0.81, "preferredCourier": "Starken" }
+      ]
+    },
+    "PE": {
+      "code": "PE",
+      "name": "Perú",
+      "flag": "🇵🇪",
+      "currency": "PEN",
+      "currencySymbol": "S/",
+      "dropiDomain": "app.dropi.pe",
+      "prepaidMethods": "Yape o Plin",
+      "defaultCpa": 20,
+      "couriers": ["Olva Courier", "Shalom", "Urbano"],
+      "mainCities": [
+        { "city": "Lima", "province": "Lima", "baseFreight": 14, "returnFreight": 7, "avgDeliveryRate": 0.84, "preferredCourier": "Urbano" },
+        { "city": "Arequipa", "province": "Arequipa", "baseFreight": 18, "returnFreight": 9, "avgDeliveryRate": 0.8, "preferredCourier": "Olva Courier" },
+        { "city": "Trujillo", "province": "La Libertad", "baseFreight": 18, "returnFreight": 9, "avgDeliveryRate": 0.77, "preferredCourier": "Shalom" }
+      ]
+    },
+    "PA": {
+      "code": "PA",
+      "name": "Panamá",
+      "flag": "🇵🇦",
+      "currency": "USD",
+      "currencySymbol": "$",
+      "dropiDomain": "app.dropi.pa",
+      "prepaidMethods": "Yappy o ACH Banco General",
+      "defaultCpa": 5.5,
+      "couriers": ["Uno Express", "Servientrega Panamá"],
+      "mainCities": [
+        { "city": "Ciudad de Panamá", "province": "Panamá", "baseFreight": 4.75, "returnFreight": 2.4, "avgDeliveryRate": 0.85, "preferredCourier": "Uno Express" },
+        { "city": "David", "province": "Chiriquí", "baseFreight": 5.75, "returnFreight": 2.9, "avgDeliveryRate": 0.79, "preferredCourier": "Uno Express" }
+      ]
+    },
+    "ES": {
+      "code": "ES",
+      "name": "España",
+      "flag": "🇪🇸",
+      "currency": "EUR",
+      "currencySymbol": "€",
+      "dropiDomain": "app.dropi.es",
+      "prepaidMethods": "Bizum o Transferencia SEPA",
+      "defaultCpa": 7.5,
+      "couriers": ["Correos Express", "MRW", "GLS"],
+      "mainCities": [
+        { "city": "Madrid", "province": "Madrid", "baseFreight": 5.2, "returnFreight": 2.6, "avgDeliveryRate": 0.87, "preferredCourier": "Correos Express" },
+        { "city": "Barcelona", "province": "Cataluña", "baseFreight": 5.4, "returnFreight": 2.7, "avgDeliveryRate": 0.86, "preferredCourier": "GLS" },
+        { "city": "Valencia", "province": "Comunidad Valenciana", "baseFreight": 5.3, "returnFreight": 2.6, "avgDeliveryRate": 0.85, "preferredCourier": "MRW" }
+      ]
+    },
+    "GT": {
+      "code": "GT",
+      "name": "Guatemala",
+      "flag": "🇬🇹",
+      "currency": "GTQ",
+      "currencySymbol": "Q",
+      "dropiDomain": "app.dropi.gt",
+      "prepaidMethods": "Transferencia Banrural o Banco Industrial",
+      "defaultCpa": 42,
+      "couriers": ["Cargo Expreso", "Guatex"],
+      "mainCities": [
+        { "city": "Ciudad de Guatemala", "province": "Guatemala", "baseFreight": 32, "returnFreight": 16, "avgDeliveryRate": 0.82, "preferredCourier": "Cargo Expreso" },
+        { "city": "Quetzaltenango", "province": "Quetzaltenango", "baseFreight": 38, "returnFreight": 19, "avgDeliveryRate": 0.78, "preferredCourier": "Guatex" }
+      ]
+    },
+    "CR": {
+      "code": "CR",
+      "name": "Costa Rica",
+      "flag": "🇨🇷",
+      "currency": "CRC",
+      "currencySymbol": "₡",
+      "dropiDomain": "app.dropi.cr",
+      "prepaidMethods": "SINPE Móvil",
+      "defaultCpa": 3100,
+      "couriers": ["Correos de Costa Rica", "Moovin"],
+      "mainCities": [
+        { "city": "San José", "province": "San José", "baseFreight": 2700, "returnFreight": 1350, "avgDeliveryRate": 0.85, "preferredCourier": "Moovin" },
+        { "city": "Heredia", "province": "Heredia", "baseFreight": 2800, "returnFreight": 1400, "avgDeliveryRate": 0.84, "preferredCourier": "Moovin" }
+      ]
+    },
+    "PY": {
+      "code": "PY",
+      "name": "Paraguay",
+      "flag": "🇵🇾",
+      "currency": "PYG",
+      "currencySymbol": "₲",
+      "dropiDomain": "app.dropi.com.py",
+      "prepaidMethods": "Transferencia SIPAP / Alias",
+      "defaultCpa": 41000,
+      "couriers": ["AEX", "RYSA"],
+      "mainCities": [
+        { "city": "Asunción", "province": "Capital", "baseFreight": 32000, "returnFreight": 16000, "avgDeliveryRate": 0.83, "preferredCourier": "AEX" },
+        { "city": "Ciudad del Este", "province": "Alto Paraná", "baseFreight": 38000, "returnFreight": 19000, "avgDeliveryRate": 0.78, "preferredCourier": "AEX" }
+      ]
+    },
+    "AR": {
+      "code": "AR",
+      "name": "Argentina",
+      "flag": "🇦🇷",
+      "currency": "ARS",
+      "currencySymbol": "$",
+      "dropiDomain": "app.dropi.ar",
+      "prepaidMethods": "Mercado Pago o Transferencia Alias CBU",
+      "defaultCpa": 6500,
+      "couriers": ["Andreani", "OCA", "Correo Argentino"],
+      "mainCities": [
+        { "city": "CABA", "province": "Buenos Aires", "baseFreight": 5400, "returnFreight": 2700, "avgDeliveryRate": 0.85, "preferredCourier": "Andreani" },
+        { "city": "Córdoba", "province": "Córdoba", "baseFreight": 6300, "returnFreight": 3150, "avgDeliveryRate": 0.81, "preferredCourier": "Andreani" }
+      ]
+    }
+  }
+}
