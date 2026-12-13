@@ -1339,6 +1339,58 @@ export async function createDropiShieldApp(options?: {
       const orderName = typeof createdOrder?.name === 'string' ? createdOrder.name : 'SIN-NUMERO';
       broadcastLiveUpdate(`Nuevo pedido Storefront creado en Shopify: ${orderName}`);
 
+      // Notify owner via Telegram immediately on every confirmed Shopify Storefront order
+      try {
+        const cleanMd = (v: unknown, fallback = 'N/A'): string => {
+          const s = typeof v === 'string' && v.trim() ? v.trim() : fallback;
+          return s.replace(/[_*`\[\]]/g, '');
+        };
+        const ship = (createdOrder?.shipping_address || orderInput.shipping_address || {}) as Record<string, unknown>;
+        const lineItems = (Array.isArray(createdOrder?.line_items)
+          ? createdOrder?.line_items
+          : Array.isArray(orderInput.line_items)
+            ? orderInput.line_items
+            : []) as Array<Record<string, unknown>>;
+        const firstItem = lineItems[0] || {};
+        const noteAttrs = (Array.isArray(createdOrder?.note_attributes)
+          ? createdOrder?.note_attributes
+          : Array.isArray(orderInput.note_attributes)
+            ? orderInput.note_attributes
+            : []) as Array<{ name?: string; value?: string }>;
+        const payAttr = noteAttrs.find((a) => (a.name || '').toLowerCase().includes('pago'))?.value;
+        const payMethod = cleanMd(payAttr || orderInput.gateway, 'Pago Contra Entrega');
+        const customerName = cleanMd(
+          ship.name || `${ship.first_name || ''} ${ship.last_name || ''}`.trim(),
+          'Cliente Storefront'
+        );
+        const phone = cleanMd(ship.phone, 'Sin teléfono');
+        const location = `${cleanMd(ship.province, 'Ecuador')} - ${cleanMd(ship.city, 'Sin ciudad')}`;
+        const address = cleanMd(
+          [ship.address1, ship.address2].filter(Boolean).join(' · '),
+          'Sin dirección'
+        );
+        const itemTitle = cleanMd(firstItem.title || firstItem.name, 'Producto NOVAPEX');
+        const variantTitle = firstItem.variant_title ? ` (${cleanMd(firstItem.variant_title)})` : '';
+        const total = cleanMd(
+          createdOrder?.total_price != null ? String(createdOrder.total_price) : undefined,
+          '0.00'
+        );
+
+        const tgMessage =
+          `🛍️ *NUEVO PEDIDO SHOPIFY (${cleanMd(orderName)})*\n\n` +
+          `• *Producto:* ${itemTitle}${variantTitle}\n` +
+          `• *Total:* USD $${total}\n` +
+          `• *Pago:* ${payMethod}\n` +
+          `• *Cliente:* ${customerName}\n` +
+          `• *Teléfono:* ${phone}\n` +
+          `• *Ubicación:* ${location}\n` +
+          `• *Dirección:* ${address}`;
+
+        await telegramBot.sendOperationalNotice(tgMessage);
+      } catch {
+        // Do not block storefront order response if Telegram fails
+      }
+
       res.status(201).json({
         ok: true,
         order: createdOrder || parsed
