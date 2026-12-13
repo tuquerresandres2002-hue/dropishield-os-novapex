@@ -1254,7 +1254,7 @@ export async function createDropiShieldApp(options?: {
         return;
       }
 
-      const apiVersion = process.env.SHOPIFY_API_VERSION || '2024-04';
+      const apiVersion = process.env.SHOPIFY_API_VERSION || '2026-04';
       const shopifyUrl = `https://${shopDomain}/admin/api/${apiVersion}/orders.json`;
 
       const shopifyRes = await fetch(shopifyUrl, {
@@ -1275,6 +1275,7 @@ export async function createDropiShieldApp(options?: {
       }
 
       if (!shopifyRes.ok) {
+        console.error('[Storefront COD] Shopify Admin API error:', shopifyRes.status, JSON.stringify(parsed));
         res.status(shopifyRes.status).json({
           ok: false,
           error: 'Shopify Admin API rechazó la creación de la orden.',
