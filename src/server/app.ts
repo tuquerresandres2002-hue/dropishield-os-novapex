@@ -104,6 +104,7 @@ export async function createDropiShieldApp(options?: {
 
   // Live Operational State
   let evaluatedOrders: RiskEvaluationResult[] = [];
+  const orderPhoneBook = new Map<string, string>();
   let novedadesQueue: DropiNovedadItem[] = [];
   let p0Alerts: P0AlertItem[] = [];
   let sessionSavedFreightUsd = 0;
@@ -291,6 +292,24 @@ export async function createDropiShieldApp(options?: {
         }
       } else {
         executionLog = `Novedad ${alert.targetEntityId} no encontrada.`;
+      }
+    } else if (alert.type === 'NUEVO_PEDIDO_STOREFRONT') {
+      const order = evaluatedOrders.find((o) => o.orderId === alert.targetEntityId);
+      if (order) {
+        const storedPhone = orderPhoneBook.get(order.orderId);
+        const waMsg = await whatsappService.sendOrderEvaluationScript(
+          order,
+          storedPhone || undefined,
+          Boolean(storedPhone),
+          false
+        );
+        if (waMsg.provider === 'WHATSAPP_QR_NORMAL_LINKED') {
+          executionLog = `WhatsApp real de confirmación + botones enviado a ${waMsg.deliveredToPhone || order.phoneMasked} para ${order.shopifyOrderNumber}.`;
+        } else {
+          executionLog = `WhatsApp QR no está vinculado en Render en este momento. Escanea el QR en el Dashboard para enviar a ${order.shopifyOrderNumber}.`;
+        }
+      } else {
+        executionLog = `Orden ${alert.targetEntityId} no encontrada en memoria activa.`;
       }
     } else {
       executionLog = `Orden ${alert.targetEntityId} mantenida en bloqueo preventivo COD.`;
@@ -672,6 +691,9 @@ export async function createDropiShieldApp(options?: {
       });
 
       evaluatedOrders.unshift(evaluation);
+      if (orderPayload.customerPhone) {
+        orderPhoneBook.set(evaluation.orderId, orderPayload.customerPhone);
+      }
       const isLiveWebhook = req.path.includes('webhooks/shopify');
       const waMsg = await whatsappService.sendOrderEvaluationScript(
         evaluation,
@@ -868,10 +890,11 @@ export async function createDropiShieldApp(options?: {
       return;
     }
     const customTargetPhone = String((req.body as { phone?: string })?.phone || '').trim();
+    const resolvedTargetPhone = customTargetPhone || orderPhoneBook.get(order.orderId) || '';
     const waMsg = await whatsappService.sendOrderEvaluationScript(
       order,
-      customTargetPhone || undefined,
-      Boolean(customTargetPhone),
+      resolvedTargetPhone || undefined,
+      Boolean(resolvedTargetPhone),
       false
     );
     broadcastLiveUpdate(
@@ -1339,7 +1362,7 @@ export async function createDropiShieldApp(options?: {
       const orderName = typeof createdOrder?.name === 'string' ? createdOrder.name : 'SIN-NUMERO';
       broadcastLiveUpdate(`Nuevo pedido Storefront creado en Shopify: ${orderName}`);
 
-      // Notify owner via Telegram immediately on every confirmed Shopify Storefront order
+      // Evaluate real Storefront order in DropiShield OS + send Telegram alert WITH interactive action buttons
       try {
         const cleanMd = (v: unknown, fallback = 'N/A'): string => {
           const s = typeof v === 'string' && v.trim() ? v.trim() : fallback;
@@ -1358,37 +1381,80 @@ export async function createDropiShieldApp(options?: {
             ? orderInput.note_attributes
             : []) as Array<{ name?: string; value?: string }>;
         const payAttr = noteAttrs.find((a) => (a.name || '').toLowerCase().includes('pago'))?.value;
-        const payMethod = cleanMd(payAttr || orderInput.gateway, 'Pago Contra Entrega');
+        const payMethodRaw = String(payAttr || orderInput.gateway || 'Pago Contra Entrega');
+        const isPrepaid = /transfer|deuna|pichincha|prepaid|pagado/i.test(payMethodRaw);
         const customerName = cleanMd(
           ship.name || `${ship.first_name || ''} ${ship.last_name || ''}`.trim(),
           'Cliente Storefront'
         );
-        const phone = cleanMd(ship.phone, 'Sin teléfono');
-        const location = `${cleanMd(ship.province, 'Ecuador')} - ${cleanMd(ship.city, 'Sin ciudad')}`;
+        const rawPhone = String(ship.phone || '').trim();
+        const city = cleanMd(ship.city, getActiveCountry().mainCities[0].city);
+        const province = cleanMd(ship.province, 'Ecuador');
         const address = cleanMd(
           [ship.address1, ship.address2].filter(Boolean).join(' · '),
-          'Sin dirección'
+          'Dirección confirmada en tienda'
         );
-        const itemTitle = cleanMd(firstItem.title || firstItem.name, 'Producto NOVAPEX');
-        const variantTitle = firstItem.variant_title ? ` (${cleanMd(firstItem.variant_title)})` : '';
-        const total = cleanMd(
-          createdOrder?.total_price != null ? String(createdOrder.total_price) : undefined,
-          '0.00'
+        const itemTitle = cleanMd(firstItem.title || firstItem.name, 'Perfume NOVAPEX');
+        const sku = String(firstItem.sku || 'NBP-SAUVAGE-1X').trim() || 'NBP-SAUVAGE-1X';
+        const qty = Math.max(1, Number(firstItem.quantity || 1));
+        const totalNum = Number(createdOrder?.total_price ?? firstItem.price ?? 39.99) || 39.99;
+        const orderId = String(createdOrder?.id || `SF-${Date.now()}`);
+
+        const incomingPayload: IncomingOrderPayload = {
+          orderId,
+          shopifyOrderNumber: orderName,
+          customerName,
+          customerPhone: rawPhone || '0990000000',
+          city,
+          province,
+          address,
+          sku,
+          productTitle: itemTitle,
+          quantity: qty,
+          salePriceTotal: totalNum,
+          paymentGateway: isPrepaid ? 'PREPAID' : 'COD',
+          createdAt: new Date().toISOString()
+        };
+
+        const evaluation = await agent1.evaluateOrder(incomingPayload, getActiveCountry());
+        evaluatedOrders.unshift(evaluation);
+        if (rawPhone) {
+          orderPhoneBook.set(evaluation.orderId, rawPhone);
+        }
+
+        const isRed = evaluation.semaphore === 'ROJO';
+        const alertId = isRed ? `P0-RED-${evaluation.orderId}` : `P0-SF-${evaluation.orderId}`;
+        const orderAlert: P0AlertItem = {
+          alertId,
+          type: isRed ? 'PEDIDO_ROJO_BLOQUEADO' : 'NUEVO_PEDIDO_STOREFRONT',
+          title: isRed
+            ? `🛑 Pedido Rojo (${cleanMd(orderName)}) — ${city}`
+            : `🛍️ Nuevo Pedido ${evaluation.semaphore} (${cleanMd(orderName)}) — ${city}`,
+          description:
+            `Producto: ${itemTitle} | Total: $${totalNum.toFixed(2)} | Pago: ${cleanMd(payMethodRaw)} | ` +
+            `Cliente: ${customerName} (${cleanMd(rawPhone, 'Sin tel')}) | Dir: ${address}`,
+          moneyImpactUsd: isRed ? evaluation.totalReturnFreight : totalNum,
+          targetEntityId: evaluation.orderId,
+          suggestedActionLabel: isRed
+            ? 'Mantener bloqueado hasta prepago'
+            : 'Enviar WhatsApp de Confirmación',
+          secondaryActionLabel: isRed ? 'Forzar despacho bajo riesgo' : 'Revisar luego en Dashboard',
+          hitlToken: signHitlToken({
+            alertId,
+            action: isRed ? 'KEEP_RED_ORDER_BLOCKED' : 'SEND_STOREFRONT_WHATSAPP',
+            targetEntityId: evaluation.orderId
+          }),
+          status: 'PENDING_HITL',
+          createdAt: new Date().toISOString()
+        };
+
+        p0Alerts.unshift(orderAlert);
+        await telegramBot.sendP0Alert(orderAlert);
+        broadcastLiveUpdate(
+          `Nuevo pedido ${orderName} evaluado en ${evaluation.semaphore} y enviado a Telegram con botones HITL`
         );
-
-        const tgMessage =
-          `🛍️ *NUEVO PEDIDO SHOPIFY (${cleanMd(orderName)})*\n\n` +
-          `• *Producto:* ${itemTitle}${variantTitle}\n` +
-          `• *Total:* USD $${total}\n` +
-          `• *Pago:* ${payMethod}\n` +
-          `• *Cliente:* ${customerName}\n` +
-          `• *Teléfono:* ${phone}\n` +
-          `• *Ubicación:* ${location}\n` +
-          `• *Dirección:* ${address}`;
-
-        await telegramBot.sendOperationalNotice(tgMessage);
       } catch {
-        // Do not block storefront order response if Telegram fails
+        // Do not block storefront order response if evaluation/Telegram fails
       }
 
       res.status(201).json({
