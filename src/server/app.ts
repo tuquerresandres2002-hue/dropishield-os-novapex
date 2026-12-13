@@ -1225,6 +1225,78 @@ export async function createDropiShieldApp(options?: {
     res.json({ ok: true, order, opportunity: opp });
   });
 
+  // 11b. Storefront COD / Transfer Order Proxy (creates Shopify order server-side without exposing Admin Token)
+  app.post('/api/storefront/cod-order', async (req: Request, res: Response) => {
+    try {
+      const body = (req.body || {}) as Record<string, unknown>;
+      const orderInput = (body.order && typeof body.order === 'object'
+        ? body.order
+        : body) as Record<string, unknown>;
+
+      if (!Array.isArray(orderInput.line_items) || orderInput.line_items.length === 0) {
+        res.status(400).json({
+          ok: false,
+          error: 'Payload inválido: se requiere order.line_items con al menos un producto.'
+        });
+        return;
+      }
+
+      const shopDomain = (process.env.SHOPIFY_STORE_DOMAIN || 'ymyrez-n4.myshopify.com')
+        .replace(/^https?:\/\//i, '')
+        .replace(/\/+$/, '');
+      const adminToken = (process.env.SHOPIFY_ADMIN_ACCESS_TOKEN || '').trim();
+
+      if (!adminToken) {
+        res.status(500).json({
+          ok: false,
+          error: 'SHOPIFY_ADMIN_ACCESS_TOKEN no configurado en el servidor.'
+        });
+        return;
+      }
+
+      const apiVersion = process.env.SHOPIFY_API_VERSION || '2024-04';
+      const shopifyUrl = `https://${shopDomain}/admin/api/${apiVersion}/orders.json`;
+
+      const shopifyRes = await fetch(shopifyUrl, {
+        method: 'POST',
+        headers: {
+          'X-Shopify-Access-Token': adminToken,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ order: orderInput })
+      });
+
+      const rawText = await shopifyRes.text();
+      let parsed: Record<string, unknown> = {};
+      try {
+        parsed = rawText ? (JSON.parse(rawText) as Record<string, unknown>) : {};
+      } catch {
+        parsed = { raw: rawText };
+      }
+
+      if (!shopifyRes.ok) {
+        res.status(shopifyRes.status).json({
+          ok: false,
+          error: 'Shopify Admin API rechazó la creación de la orden.',
+          details: parsed
+        });
+        return;
+      }
+
+      const createdOrder = parsed.order as Record<string, unknown> | undefined;
+      const orderName = typeof createdOrder?.name === 'string' ? createdOrder.name : 'SIN-NUMERO';
+      broadcastLiveUpdate(`Nuevo pedido Storefront creado en Shopify: ${orderName}`);
+
+      res.status(201).json({
+        ok: true,
+        order: createdOrder || parsed
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Error interno creando orden en Shopify';
+      res.status(500).json({ ok: false, error: message });
+    }
+  });
+
   // 12. Executive Digest Trigger (8:00 AM / 7:00 PM) & Sandbox Reset
   app.post('/api/telegram/send-digest', async (_req: Request, res: Response) => {
     const digest = await telegramBot.sendExecutiveDigest({
