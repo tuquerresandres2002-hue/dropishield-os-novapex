@@ -215,7 +215,8 @@ export interface P0AlertItem {
     | 'PEDIDO_ROJO_BLOQUEADO'
     | 'PIVOTE_PREPAGO_ACEPTADO'
     | 'NOVEDAD_FRESCA_ALTO_TICKET'
-    | 'CIUDAD_TOXICA_DETECTADA';
+    | 'CIUDAD_TOXICA_DETECTADA'
+    | 'NUEVO_PEDIDO_STOREFRONT';
   title: string;
   description: string;
   moneyImpactUsd: number;
