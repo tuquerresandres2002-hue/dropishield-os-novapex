@@ -410,11 +410,11 @@ export async function createDropiShieldApp(options?: {
       },
       withDropiShieldOs: {
         greenAutoConfirmedOrders: evaluatedOrders.filter((o) => o.semaphore === 'VERDE').length,
-        upsell2xConversions: evaluatedOrders.filter((o) => o.upsell2xAccepted).length,
+        upsell2xConversions: evaluatedOrders.filter((o) => o.quantity >= 2).length,
         yellowValidatedAndDeliveredOrders: evaluatedOrders.filter((o) => o.semaphore === 'AMARILLO').length,
         redBlockedCodOrders: evaluatedOrders.filter((o) => o.semaphore === 'ROJO').length,
-        redPivotedToPrepaid7PctOrders: evaluatedOrders.filter((o) => o.prepaidPivotAccepted).length,
-        novedadesRescuedUnder24hOrders: novedadesQueue.filter((n) => n.status === 'RESCATADA').length,
+        redPivotedToPrepaid7PctOrders: p0Alerts.filter((a) => a.type === 'PIVOTE_PREPAGO_ACEPTADO').length,
+        novedadesRescuedUnder24hOrders: novedadesQueue.filter((n) => n.status === 'REPROGRAMADO').length,
         effectiveDeliveryRateOnDispatchedPct: 0,
         savedEvitableFreightUsd: Number(sessionSavedFreightUsd.toFixed(2)),
         rescuedPrepaidRevenueUsd: Number(
