@@ -1,0 +1,27 @@
+{
+  "name": "DropiShield OS — NOVAPEX",
+  "short_name": "DropiShield",
+  "description": "Copiloto en Vivo de Rentabilidad Contra Entrega, Confirmación WhatsApp y Protección Meta Ads sobre Dropi MCP Oficial.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f5f5f7",
+  "theme_color": "#1d1d1f",
+  "lang": "es-EC",
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    {
+      "src": "/novapex-icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/novapex-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

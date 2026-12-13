@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DropiShield OS — Estudio de Escenas Animadas 1080p (Pitch Hackatón Dropi 2026)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #1d1d1f;
+      --fog: #f5f5f7;
+      --white: #ffffff;
+      --blue: #0071e3;
+      --green: #067647;
+      --green-bg: #eaf8f0;
+      --amber: #b54708;
+      --amber-bg: #fef4e6;
+      --red: #b42318;
+      --red-bg: #fef0ef;
+      --muted: #6e6e73;
+      --border: #e8e8ed;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #0d0d0f;
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-x: hidden;
+    }
+    .studio-bar {
+      width: 100%;
+      max-width: 1280px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      color: #f5f5f7;
+      font-size: 13px;
+    }
+    .studio-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ctrl-btn {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .ctrl-btn:hover { background: rgba(255,255,255,0.22); }
+    .ctrl-btn.active { background: var(--blue); border-color: var(--blue); }
+
+    /* 16:9 Cinema Canvas Ready for OBS / Screen Capture / Framemark Keyframes */
+    .stage-16x9 {
+      width: 100%;
+      max-width: 1280px;
+      aspect-ratio: 16 / 9;
+      background: var(--fog);
+      border-radius: 28px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 32px 90px rgba(0,0,0,0.65);
+    }
+    body.clean-capture .studio-bar,
+    body.clean-capture .caption-bar {
+      display: none !important;
+    }
+    body.clean-capture {
+      padding: 0;
+      background: var(--fog);
+    }
+    body.clean-capture .stage-16x9 {
+      max-width: 100vw;
+      width: 100vw;
+      height: 100vh;
+      border-radius: 0;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      padding: 48px 58px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(18px) scale(0.985);
+      transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .scene.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+    .scene-dark {
+      background: #141416;
+      color: #f5f5f7;
+    }
+
+    .top-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      width: fit-content;
+    }
+    .h-title {
+      font-family: 'Inter Tight', sans-serif;
+      font-size: clamp(32px, 3.5vw, 50px);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      margin-top: 12px;
+    }
+    .h-sub {
+      font-size: 17px;
+      color: var(--muted);
+      margin-top: 8px;
+      max-width: 780px;
+      line-height: 1.45;
+    }
+    .scene-dark .h-sub { color: #a1a1a6; }
+
+    /* Animated items inside active scene */
+    .stagger-1, .stagger-2, .stagger-3, .stagger-4 {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .scene.active .stagger-1 { opacity: 1; transform: translateY(0); transition-delay: 0.12s; }
+    .scene.active .stagger-2 { opacity: 1; transform: translateY(0); transition-delay: 0.28s; }
+    .scene.active .stagger-3 { opacity: 1; transform: translateY(0); transition-delay: 0.46s; }
+    .scene.active .stagger-4 { opacity: 1; transform: translateY(0); transition-delay: 0.65s; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .grid-2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 24px; align-items: center; }
+    .card {
+      background: var(--white);
+      border-radius: 24px;
+      padding: 24px;
+      border: 1px solid var(--border);
+    }
+    .scene-dark .card {
+      background: #1f1f23;
+      border-color: #2f2f35;
+      color: #f5f5f7;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+    /* Progress bar at bottom of 16:9 frame */
+    .progress-track {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: rgba(0,0,0,0.08);
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--blue);
+      width: 0%;
+      transition: width 0.2s linear;
+    }
+
+    /* Animated pulse & simulated cursor tap */
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(0, 113, 227, 0.45); }
+      70% { box-shadow: 0 0 0 16px rgba(0, 113, 227, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(0, 113, 227, 0); }
+    }
+    .pulse-blue { animation: pulseRing 2s infinite; }
+
+    .wa-phone {
+      background: #ece5dd;
+      border-radius: 26px;
+      border: 6px solid #1d1d1f;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .wa-bubble {
+      background: #ffffff;
+      border-radius: 16px 16px 16px 4px;
+      padding: 13px 15px;
+      font-size: 13px;
+      line-height: 1.4;
+      color: #1d1d1f;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+    .wa-poll-opt {
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: #f5f5f7;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 600;
+      font-size: 12.5px;
+      transition: all 0.4s ease;
+    }
+    .scene.active .wa-poll-opt.auto-selected {
+      background: #dcf8c6;
+      color: #067647;
+      border: 1.5px solid #067647;
+      transition-delay: 1.3s;
+    }
+    .radio-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid #86868b;
+      display: inline-block;
+      position: relative;
+    }
+    .scene.active .wa-poll-opt.auto-selected .radio-dot {
+      border-color: #067647;
+      background: #067647;
+      transition-delay: 1.3s;
+    }
+    .wa-upsell-reply {
+      background: #dcf8c6;
+      border-radius: 16px 16px 4px 16px;
+      padding: 12px 15px;
+      font-size: 12.5px;
+      color: #1d1d1f;
+      align-self: flex-end;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: all 0.5s ease;
+    }
+    .scene.active .wa-upsell-reply {
+      opacity: 1;
+      transform: translateY(0);
+      transition-delay: 1.85s;
+    }
+
+    .hub-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    .hub-pill {
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .bar-compare {
+      height: 26px;
+      border-radius: 999px;
+      background: #e8e8ed;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      width: 0%;
+      transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .scene.active .bar-before { width: 54%; background: #86868b; transition-delay: 0.35s; }
+    .scene.active .bar-after { width: 94%; background: var(--green); transition-delay: 0.55s; }
+
+    .caption-bar {
+      width: 100%;
+      max-width: 1280px;
+      margin-top: 12px;
+      background: #1b1b1f;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 18px;
+      padding: 14px 20px;
+      color: #f5f5f7;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .caption-bar strong { color: #64b5f6; }
+  </style>
+</head>
+<body>
+
+  <div class="studio-bar">
+    <div>
+      <strong>DropiShield OS · Reproductor Animado 16:9</strong>
+      <span style="color:#a1a1a6; margin-left:8px;">Listo para grabar clips animados o exportar Keyframes para Framemark + Higgsfield</span>
+    </div>
+    <div class="studio-controls">
+      <button class="ctrl-btn active" onclick="goToScene(0)" id="tab-0">1. La Fuga COD</button>
+      <button class="ctrl-btn" onclick="goToScene(1)" id="tab-1">2. Circuito MCP (5 Agentes)</button>
+      <button class="ctrl-btn" onclick="goToScene(2)" id="tab-2">3. Semáforo UE</button>
+      <button class="ctrl-btn" onclick="goToScene(3)" id="tab-3">4. WhatsApp 1-Toque</button>
+      <button class="ctrl-btn" onclick="goToScene(4)" id="tab-4">5. Bodega Espejo 24h</button>
+      <button class="ctrl-btn" onclick="goToScene(5)" id="tab-5">6. Impacto +82% Banco</button>
+      <button class="ctrl-btn" onclick="toggleAutoPlay()" id="btn-play" style="background:#067647;border-color:#067647;">▶ Auto-Play</button>
+      <button class="ctrl-btn" onclick="toggleCleanMode()" title="Oculta controles para grabar pantalla limpia en 1080p (Tecla ESC para salir)">🎬 Modo Grabación Limpia (F)</button>
+    </div>
+  </div>
+
+  <div class="stage-16x9" id="stage">
+
+    <!-- ESCENA 1: LA FALSA ILUSIÓN DEL ROAS EN COD -->
+    <section class="scene scene-dark active" id="scene-0">
+      <div>
+        <span class="top-tag" style="background:rgba(180,35,24,0.25); color:#fda29b;">
+          EL DOLOR REAL DEL DROPSHIPPER CONTRA ENTREGA EN LATAM
+        </span>
+        <h1 class="h-title stagger-1">
+          Vendes $5,498 en Shopify.<br />
+          <span style="color:#f97066;">Pero las devoluciones devoran tu ganancia.</span>
+        </h1>
+        <p class="h-sub stagger-2">
+          Cuando despachas a ciegas, cada paquete no recibido te cobra doble: pierdes el flete de ida y vuelta ($7.50–$12) más el anuncio de Meta Ads ($6).
+        </p>
+      </div>
+
+      <div class="grid-3 stagger-3">
+        <div class="card">
+          <div style="font-size:12px; color:#fda29b; font-weight:700;">FUGA #1 · ENVÍOS A CIEGAS</div>
+          <div class="mono" style="font-size:34px; font-weight:800; color:#f97066; margin:8px 0;">-$389.40</div>
+          <div style="font-size:13.5px; color:#a1a1a6;">Quemados en fletes de devolución en solo 30 días por no evaluar la utilidad matemática antes de despachar.</div>
+        </div>
+        <div class="card">
+          <div style="font-size:12px; color:#fdb022; font-weight:700;">FUGA #2 · NOVEDADES &gt;24H</div>
+          <div class="mono" style="font-size:34px; font-weight:800; color:#fdb022; margin:8px 0;">31%</div>
+          <div style="font-size:13.5px; color:#a1a1a6;">De paquetes regresan a bodega porque nadie contactó al comprador en las primeras 24 horas críticas.</div>
+        </div>
+        <div class="card">
+          <div style="font-size:12px; color:#fda29b; font-weight:700;">FUGA #3 · QUIEBRE DE STOCK</div>
+          <div class="mono" style="font-size:34px; font-weight:800; color:#f97066; margin:8px 0;">-$214.50</div>
+          <div style="font-size:13.5px; color:#a1a1a6;">Campañas ganadoras apagadas o gastando presupuesto cuando la bodega Dropi se queda sin inventario.</div>
+        </div>
+      </div>
+
+      <div class="stagger-4" style="display:flex; justify-content:space-between; font-size:13px; color:#a1a1a6;">
+        <span>Auditoría Real 30 Días · NOVAPEX Ecuador (Tienda Dropi #112023)</span>
+        <span class="mono">52 min/día perdidos en Excel + $119/mes en apps sueltas</span>
+      </div>
+    </section>
+
+    <!-- ESCENA 2: ARQUITECTURA DE CIRCUITO CERRADO CON 5 AGENTES SOBRE DROPI MCP -->
+    <section class="scene" id="scene-1">
+      <div>
+        <span class="top-tag" style="background:#e8f2ff; color:var(--blue);">
+          LA SOLUCIÓN · CIRCUITO CERRADO SOBRE DROPI MCP OFICIAL
+        </span>
+        <h1 class="h-title stagger-1">
+          Presentamos <span style="color:var(--blue);">DropiShield OS</span>.
+        </h1>
+        <p class="h-sub stagger-2">
+          5 agentes autónomos conectados a una única sesión segura OAuth 2.1 con <strong>mcp.dropi.co/mcp</strong>, WhatsApp en vivo, Telegram y Meta Ads.
+        </p>
+      </div>
+
+      <div class="hub-grid stagger-3">
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="hub-pill"><span>1. Semáforo Pre-Despacho (UE)</span><span class="mono" style="color:var(--green);">Agente 1</span></div>
+          <div class="hub-pill"><span>2. Rescate Novedades &lt;24h</span><span class="mono" style="color:var(--amber);">Agente 2</span></div>
+          <div class="hub-pill"><span>3. Escudo Meta Ads (HITL 1-Toque)</span><span class="mono" style="color:var(--red);">Agente 3</span></div>
+        </div>
+
+        <div class="card pulse-blue" style="text-align:center; padding:30px 34px; border:2px solid var(--blue);">
+          <div style="font-size:11px; font-weight:800; color:var(--blue); letter-spacing:0.06em;">NÚCLEO OFICIAL</div>
+          <div style="font-family:'Inter Tight',sans-serif; font-size:26px; font-weight:800; margin:6px 0;">Dropi MCP</div>
+          <div class="mono" style="font-size:12px; color:var(--muted);">1 Sesión FIFO · Caché 24h</div>
+          <div style="margin-top:12px; display:inline-block; padding:5px 12px; border-radius:999px; background:var(--green-bg); color:var(--green); font-size:11.5px; font-weight:700;">
+            11 Países · Web + App PWA 24/7
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="hub-pill"><span>4. Calculadora Rutas y Combos</span><span class="mono" style="color:var(--blue);">Agente 4</span></div>
+          <div class="hub-pill" style="border-color:var(--green); background:var(--green-bg);">
+            <span>5. Bodegas Espejo y Ruteo 24h</span><span class="mono" style="color:var(--green);">Agente 5</span>
+          </div>
+          <div class="hub-pill"><span>Etiqueta PDF + WhatsApp + Telegram</span><span class="mono">Tiempo Real</span></div>
+        </div>
+      </div>
+
+      <div class="stagger-4" style="font-size:13px; color:var(--muted); display:flex; justify-content:space-between;">
+        <span>Cero contraseñas expuestas · Autenticación OAuth 2.1 oficial</span>
+        <span class="mono" style="color:var(--ink); font-weight:700;">Funciona en PC y Celular las 24 horas</span>
+      </div>
+    </section>
+
+    <!-- ESCENA 3: EL SEMÁFORO MATEMÁTICO DE UTILIDAD ESPERADA -->
+    <section class="scene" id="scene-2">
+      <div>
+        <span class="top-tag" style="background:var(--green-bg); color:var(--green);">
+          AGENTE 1 · MATEMÁTICA FINANCIERA ANTES DE IMPRIMIR LA GUÍA
+        </span>
+        <h1 class="h-title stagger-1">
+          No adivina. Calcula cuánto ganarás en cada envío.
+        </h1>
+        <p class="h-sub stagger-2 mono" style="font-size:14.5px; color:var(--ink); background:#fff; padding:10px 16px; border-radius:14px; border:1px solid var(--border); width:fit-content;">
+          UE = [ P(Entrega) × Margen Neto ] − [ (1 − P(Entrega)) × (Flete Retorno + CPA) ]
+        </p>
+      </div>
+
+      <div class="grid-3 stagger-3">
+        <div class="card" style="background:var(--green-bg); border-color:rgba(6,118,71,0.25);">
+          <div style="font-size:12px; font-weight:800; color:var(--green);">VERDE · CLIENTE 85% CONFIABLE</div>
+          <div class="mono" style="font-size:36px; font-weight:800; color:var(--green); margin:8px 0;">+$13.28</div>
+          <div style="font-size:13.5px; color:var(--ink);">Confirma en 1 toque por WhatsApp, ofrece <strong>Combo 2x</strong> en el mismo flete y libera Guía PDF.</div>
+        </div>
+
+        <div class="card" style="background:var(--amber-bg); border-color:rgba(181,71,8,0.25);">
+          <div style="font-size:12px; font-weight:800; color:var(--amber);">AMARILLO · HISTORIAL 60%</div>
+          <div class="mono" style="font-size:36px; font-weight:800; color:var(--amber); margin:8px 0;">+$4.90</div>
+          <div style="font-size:13.5px; color:var(--ink);">Pausa la guía preventivamente y pide por WhatsApp <strong>referencia de casa y horario con efectivo</strong>.</div>
+        </div>
+
+        <div class="card" style="background:var(--red-bg); border-color:rgba(180,35,24,0.25);">
+          <div style="font-size:12px; font-weight:800; color:var(--red);">ROJO · RIESGO ALTO (30%)</div>
+          <div class="mono" style="font-size:36px; font-weight:800; color:var(--red); margin:8px 0;">-$7.95</div>
+          <div style="font-size:13.5px; color:var(--ink);"><strong>Frena el envío Contra Entrega</strong> y lo rescata ofreciendo <strong>7% de descuento</strong> por transferencia / Deuna.</div>
+        </div>
+      </div>
+
+      <div class="stagger-4" style="font-size:13.5px; color:var(--muted);">
+        Cada decisión está explicada en español claro para que cualquier vendedor entienda cada dólar al instante.
+      </div>
+    </section>
+
+    <!-- ESCENA 4: BOTONES INTERACTIVOS DE 1 TOQUE EN WHATSAPP NORMAL + UPSELL 2X -->
+    <section class="scene" id="scene-3">
+      <div class="grid-2" style="height:100%;">
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <span class="top-tag" style="background:var(--green-bg); color:var(--green);">
+            WHATSAPP NORMAL POR QR · CERO TRÁMITES DE META APP
+          </span>
+          <h1 class="h-title stagger-1" style="font-size:40px;">
+            Botones reales de 1 toque que confirman y duplican el ticket.
+          </h1>
+          <p class="h-sub stagger-2">
+            Sin pagar APIs caras: vinculas tu propio WhatsApp escaneando un QR. El comprador toca el botón en pantalla y el pedido se actualiza en vivo.
+          </p>
+          <div class="card stagger-3" style="display:flex; flex-direction:column; gap:8px;">
+            <div style="font-size:12px; font-weight:700; color:var(--green);">IMPACTO AUTOMÁTICO EN LA ORDEN #1081</div>
+            <div class="mono" style="font-size:20px; font-weight:800;">Ticket sube de $34.99 &rarr; $57.99 (Combo 2x)</div>
+            <div style="font-size:13px; color:var(--muted);">Mismo costo de envío y mismo anuncio: ganancia neta se dispara automáticamente.</div>
+          </div>
+        </div>
+
+        <div class="wa-phone stagger-2">
+          <div style="font-size:12px; font-weight:700; color:#075e54; padding-bottom:4px; border-bottom:1px solid rgba(0,0,0,0.08);">
+            ✨ NOVAPEX Parfums · En línea
+          </div>
+          <div class="wa-bubble">
+            Hola 👋 Recibimos tu pedido <strong>#2081 (Sauvage EDP 100ml)</strong> hacia <strong>Quito</strong> por <strong>$39.99</strong>.<br /><br />
+            <strong>👇 Toca aquí tu opción:</strong>
+            <div class="wa-poll-opt auto-selected">
+              <span class="radio-dot"></span>
+              <span>1. Confirmar envío hoy</span>
+            </div>
+            <div class="wa-poll-opt">
+              <span class="radio-dot"></span>
+              <span>2. Corregir dirección</span>
+            </div>
+          </div>
+          <div class="wa-upsell-reply">
+            🎁 <strong>¡Envío confirmado!</strong> Aprovechando el mismo flete gratis, ¿deseas llevar la <strong>2da unidad a mitad de margen ($57.99 total)</strong>?
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ESCENA 5: AGENTE 5 — BODEGAS ESPEJO ANTI-QUIEBRE Y RUTEO LOCAL 24H -->
+    <section class="scene" id="scene-4">
+      <div>
+        <span class="top-tag" style="background:#e8f2ff; color:var(--blue);">
+          AGENTE 5 · VENTAJA COMPETITIVA EXCLUSIVA EN HACKATÓN DROPI
+        </span>
+        <h1 class="h-title stagger-1">
+          Nunca apagues una campaña ganadora por falta de stock.
+        </h1>
+        <p class="h-sub stagger-2">
+          Si tu proveedor baja de 15 unidades, apagar el anuncio destruye el Píxel. Con <strong>1 clic</strong> cambias a una <strong>Bodega Espejo</strong> en Dropi y despachas desde la ciudad más cercana en 24h.
+        </p>
+      </div>
+
+      <div class="grid-2 stagger-3">
+        <div class="card" style="display:flex; flex-direction:column; gap:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:15px;">Combo Trío Rey de la Noche EDP (Stock Crítico · Campaña Activa)</strong>
+            <span style="background:var(--green); color:#fff; font-size:11px; font-weight:700; padding:4px 10px; border-radius:999px;">CAMPAÑA SALVADA</span>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div style="background:var(--red-bg); padding:14px; border-radius:16px;">
+              <div style="font-size:11px; font-weight:700; color:var(--red);">ANTES · BODEGA AGOTÁNDOSE</div>
+              <div class="mono" style="font-size:22px; font-weight:800; color:var(--red); margin-top:4px;">9 uds</div>
+              <div style="font-size:12px; color:var(--muted);">Guayaquil · Costo $38.00</div>
+            </div>
+            <div style="background:var(--green-bg); padding:14px; border-radius:16px; border:1.5px solid var(--green);">
+              <div style="font-size:11px; font-weight:700; color:var(--green);">1 CLIC · BODEGA ESPEJO</div>
+              <div class="mono" style="font-size:22px; font-weight:800; color:var(--green); margin-top:4px;">148 uds</div>
+              <div style="font-size:12px; color:var(--ink);">Quito (#8412) · Costo $36.90</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="background:var(--green-bg); border-color:rgba(6,118,71,0.3); display:flex; flex-direction:column; gap:10px;">
+          <div style="font-size:12px; font-weight:800; color:var(--green);">RUTEO INTELIGENTE POR CERCANÍA 24H</div>
+          <div style="font-size:16px; font-weight:700;">Comprador en Sierra &rarr; Despacha desde Quito</div>
+          <div class="mono" style="font-size:32px; font-weight:800; color:var(--green);">+$3.85 USD extra</div>
+          <div style="font-size:13px; color:var(--ink);">Entrega baja de 72h a <strong>24 horas</strong>: menos flete, menos cancelaciones y más órdenes entregadas para el vendedor y para Dropi.</div>
+        </div>
+      </div>
+
+      <div class="stagger-4" style="font-size:13px; color:var(--muted);">
+        Notificación instantánea enviada a Telegram · Compatible con los 11 países de Dropi.
+      </div>
+    </section>
+
+    <!-- ESCENA 6: RESULTADOS AUDITADOS Y CIERRE GANADOR -->
+    <section class="scene" id="scene-5">
+      <div>
+        <span class="top-tag" style="background:var(--ink); color:#fff;">
+          IMPACTO AUDITADO EN 30 DÍAS REALES · NOVAPEX ECUADOR (#112023)
+        </span>
+        <h1 class="h-title stagger-1">
+          +82.25% más ganancia real en el banco.<br />
+          <span style="color:var(--green);">En solo 2.5 minutos al día desde tu celular.</span>
+        </h1>
+      </div>
+
+      <div class="card stagger-2" style="display:flex; flex-direction:column; gap:16px;">
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:600;">
+            <span>Operación Tradicional a Ciegas (69.0% entregas · 52 min/día)</span>
+            <span class="mono">$1,124.20 USD netos</span>
+          </div>
+          <div class="bar-compare"><div class="bar-fill bar-before"></div></div>
+        </div>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:15px; font-weight:700; color:var(--green);">
+            <span>Con DropiShield OS (88.4% entregas · Rescate Prepago + Bodegas Espejo)</span>
+            <span class="mono" style="font-size:18px;">$2,048.85 USD netos (+$924.65)</span>
+          </div>
+          <div class="bar-compare"><div class="bar-fill bar-after"></div></div>
+        </div>
+      </div>
+
+      <div class="grid-3 stagger-3">
+        <div class="card" style="padding:18px 20px;">
+          <div style="font-size:12px; color:var(--muted);">Fletes Perdedores Ahorrados</div>
+          <div class="mono" style="font-size:24px; font-weight:800; color:var(--green);">$318.60 USD</div>
+        </div>
+        <div class="card" style="padding:18px 20px;">
+          <div style="font-size:12px; color:var(--muted);">Ventas Rescatadas en Prepago</div>
+          <div class="mono" style="font-size:24px; font-weight:800; color:var(--blue);">$412.35 USD</div>
+        </div>
+        <div class="card" style="padding:18px 20px;">
+          <div style="font-size:12px; color:var(--muted);">Costo Mensual en SaaS Externos</div>
+          <div class="mono" style="font-size:24px; font-weight:800; color:var(--ink);">$0.00 / mes</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+  </div>
+
+  <div class="caption-bar" id="voiceover-caption">
+    <strong>Voz en Off sugerida (Escena 1):</strong> &ldquo;Todo dropshipper en Latinoamérica conoce esta frustración: tu panel de Shopify marca más de cinco mil dólares vendidos, pero a fin de mes tu cuenta bancaria está vacía porque las devoluciones contra entrega, las novedades sin responder y los quiebres de stock se comieron toda tu ganancia.&rdquo;
+  </div>
+
+  <script>
+    const CAPTIONS = [
+      '“Todo dropshipper en Latinoamérica conoce esta frustración: tu panel marca miles de dólares vendidos, pero a fin de mes el banco está vacío porque las devoluciones contra entrega, las novedades de más de 24 horas y los quiebres de stock devoraron tu ganancia.”',
+      '“Por eso creamos DropiShield OS: un copiloto multi-agente conectado por OAuth oficial a una única sesión segura del MCP de Dropi, que une tu tienda, tu propio WhatsApp, Telegram y Meta Ads las 24 horas en PC y celular.”',
+      '“Antes de imprimir una guía, el Agente 1 calcula la Utilidad Esperada exacta: despacha en verde los pedidos rentables, valida referencias en amarillo y frena envíos perdedores en rojo rescatándolos con 7% de descuento por transferencia.”',
+      '“Sin trámites de APIs costosas, envía tarjetas interactivas de un toque al WhatsApp del comprador: cuando confirma, ofrece automáticamente el Combo 2x aprovechando el mismo flete y genera la etiqueta oficial en PDF.”',
+      '“Y nuestra gran ventaja competitiva: el Agente 5 de Bodegas Espejo. Si tu proveedor se queda sin stock, en vez de apagar tu campaña ganadora cambias en un clic a un proveedor espejo en Dropi y despachas desde la bodega más cercana en 24 horas.”',
+      '“Auditado durante 30 días reales en NOVAPEX Ecuador, subimos la entrega efectiva al 88.4%, incrementamos un 82.25% la ganancia neta en el banco y bajamos la operación diaria de 52 minutos a solo 2 minutos y medio desde el celular.”'
+    ];
+
+    let currentIdx = 0;
+    let autoTimer = null;
+    let progTimer = null;
+    const SCENE_MS = 8500;
+
+    function goToScene(idx) {
+      currentIdx = (idx + 6) % 6;
+      for (let i = 0; i < 6; i++) {
+        document.getElementById('scene-' + i).classList.toggle('active', i === currentIdx);
+        document.getElementById('tab-' + i).classList.toggle('active', i === currentIdx);
+      }
+      document.getElementById('voiceover-caption').innerHTML =
+        '<strong>Voz en Off sugerida (Escena ' + (currentIdx + 1) + '):</strong> ' + CAPTIONS[currentIdx];
+      resetProgress();
+    }
+
+    function resetProgress() {
+      const bar = document.getElementById('progress');
+      bar.style.transition = 'none';
+      bar.style.width = '0%';
+      if (autoTimer) {
+        setTimeout(() => {
+          bar.style.transition = 'width ' + SCENE_MS + 'ms linear';
+          bar.style.width = '100%';
+        }, 40);
+      }
+    }
+
+    function toggleAutoPlay() {
+      const btn = document.getElementById('btn-play');
+      if (autoTimer) {
+        clearInterval(autoTimer);
+        autoTimer = null;
+        btn.textContent = '▶ Auto-Play';
+        resetProgress();
+      } else {
+        btn.textContent = '⏸ Pausar';
+        resetProgress();
+        autoTimer = setInterval(() => {
+          goToScene(currentIdx + 1);
+        }, SCENE_MS);
+      }
+    }
+
+    function toggleCleanMode() {
+      document.body.classList.toggle('clean-capture');
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') goToScene(currentIdx + 1);
+      if (e.key === 'ArrowLeft') goToScene(currentIdx - 1);
+      if (e.key === ' ') { e.preventDefault(); toggleAutoPlay(); }
+      if (e.key.toLowerCase() === 'f') toggleCleanMode();
+      if (e.key === 'Escape') document.body.classList.remove('clean-capture');
+    });
+  </script>
+</body>
+</html>
