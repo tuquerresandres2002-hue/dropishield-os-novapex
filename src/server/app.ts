@@ -153,58 +153,64 @@ export async function createDropiShieldApp(options?: {
     sessionUpsell2xRevenueUsd = 0;
     agent5.reset();
 
-    // Evaluate seed orders cleanly without triggering live QR messages during boot
-    const seedProbs = [0.86, 0.62, 0.28, 0.84];
-    for (let i = 0; i < rawDataset.sampleOrders.length; i++) {
-      const ord = rawDataset.sampleOrders[i];
-      const evalRes = await agent1.evaluateOrder(ord, getActiveCountry(), {
-        overrideProbability: seedProbs[i]
-      });
-      evaluatedOrders.push(evalRes);
-      await whatsappService.sendOrderEvaluationScript(evalRes, undefined, false, true);
-      if (evalRes.semaphore === 'ROJO') {
-        sessionSavedFreightUsd = Number(
-          (sessionSavedFreightUsd + evalRes.totalReturnFreight).toFixed(2)
-        );
+    const isLiveProductionClean =
+      process.env.SANDBOX_MODE === 'false' && !process.env.VITEST;
+
+    if (isLiveProductionClean) {
+      // Live production mode: start clean with ZERO fake demo orders, novedades, or boot-spam alerts.
+      // Real orders arrive directly from Shopify webhook (/api/webhooks/shopify/orders-create).
+      novedadesQueue = [];
+      p0Alerts = [];
+    } else {
+      const seedProbs = [0.86, 0.62, 0.28, 0.84];
+      for (let i = 0; i < rawDataset.sampleOrders.length; i++) {
+        const ord = rawDataset.sampleOrders[i];
+        const evalRes = await agent1.evaluateOrder(ord, getActiveCountry(), {
+          overrideProbability: seedProbs[i]
+        });
+        evaluatedOrders.push(evalRes);
+        await whatsappService.sendOrderEvaluationScript(evalRes, undefined, false, true);
+        if (evalRes.semaphore === 'ROJO') {
+          sessionSavedFreightUsd = Number(
+            (sessionSavedFreightUsd + evalRes.totalReturnFreight).toFixed(2)
+          );
+        }
       }
-    }
 
-    // Build prioritized Novedades (<24h first)
-    novedadesQueue = agent2.buildPrioritizedQueue(structuredClone(rawDataset.novedadesRaw));
+      novedadesQueue = agent2.buildPrioritizedQueue(structuredClone(rawDataset.novedadesRaw));
 
-    // Scan Logistics -> Meta Ads P0 Alerts
-    const catalogNow = await dropiQueue.getCatalogProducts();
-    p0Alerts = agent3.scanLogisticsToAdsRisks(
-      catalogNow,
-      composioBridge.listAdSets(),
-      rawDataset.cityPerformance7d
-    );
+      const catalogNow = await dropiQueue.getCatalogProducts();
+      p0Alerts = agent3.scanLogisticsToAdsRisks(
+        catalogNow,
+        composioBridge.listAdSets(),
+        rawDataset.cityPerformance7d
+      );
 
-    // Add fresh high-ticket novedad (< 2h) P0 alert
-    const freshNov = novedadesQueue.find((n) => n.hoursElapsed <= 2 && n.orderTotalUsd >= 50);
-    if (freshNov) {
-      const alertId = `P0-NOV-${freshNov.novedadId}`;
-      p0Alerts.unshift({
-        alertId,
-        type: 'NOVEDAD_FRESCA_ALTO_TICKET',
-        title: `📦 Novedad Fresca (${freshNov.hoursElapsed}h) Alto Ticket: ${freshNov.shopifyOrderNumber}`,
-        description: `${freshNov.courier} reportó "${freshNov.novedadReason}" en ${freshNov.city} (${freshNov.productTitle} — $${freshNov.orderTotalUsd.toFixed(2)}).`,
-        moneyImpactUsd: freshNov.moneyAtRiskUsd,
-        targetEntityId: freshNov.novedadId,
-        suggestedActionLabel: 'Enviar rescate WhatsApp',
-        secondaryActionLabel: 'Posponer 1h',
-        hitlToken: signHitlToken({
+      const freshNov = novedadesQueue.find((n) => n.hoursElapsed <= 2 && n.orderTotalUsd >= 50);
+      if (freshNov) {
+        const alertId = `P0-NOV-${freshNov.novedadId}`;
+        p0Alerts.unshift({
           alertId,
-          action: 'RESCUE_NOVEDAD_WHATSAPP',
-          targetEntityId: freshNov.novedadId
-        }),
-        status: 'PENDING_HITL',
-        createdAt: new Date().toISOString()
-      });
-    }
+          type: 'NOVEDAD_FRESCA_ALTO_TICKET',
+          title: `📦 Novedad Fresca (${freshNov.hoursElapsed}h) Alto Ticket: ${freshNov.shopifyOrderNumber}`,
+          description: `${freshNov.courier} reportó "${freshNov.novedadReason}" en ${freshNov.city} (${freshNov.productTitle} — $${freshNov.orderTotalUsd.toFixed(2)}).`,
+          moneyImpactUsd: freshNov.moneyAtRiskUsd,
+          targetEntityId: freshNov.novedadId,
+          suggestedActionLabel: 'Enviar rescate WhatsApp',
+          secondaryActionLabel: 'Posponer 1h',
+          hitlToken: signHitlToken({
+            alertId,
+            action: 'RESCUE_NOVEDAD_WHATSAPP',
+            targetEntityId: freshNov.novedadId
+          }),
+          status: 'PENDING_HITL',
+          createdAt: new Date().toISOString()
+        });
+      }
 
-    for (const alert of p0Alerts.slice(0, 3)) {
-      await telegramBot.sendP0Alert(alert);
+      for (const alert of p0Alerts.slice(0, 3)) {
+        await telegramBot.sendP0Alert(alert);
+      }
     }
 
     telegramBot.startLivePolling({
