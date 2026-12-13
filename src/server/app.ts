@@ -1225,7 +1225,61 @@ export async function createDropiShieldApp(options?: {
     res.json({ ok: true, order, opportunity: opp });
   });
 
-  // 11b. Storefront COD / Transfer Order Proxy (creates Shopify order server-side without exposing Admin Token)
+  // 11b. Storefront COD / Transfer Order Proxy (supports Shopify Dev Dashboard client_credentials + auto-refresh)
+  let cachedShopifyToken: { token: string; expiresAtMs: number } | null = null;
+
+  async function resolveShopifyAdminToken(shopDomain: string, forceRefresh = false): Promise<string> {
+    const clientId = (process.env.SHOPIFY_CLIENT_ID || '').trim();
+    const clientSecret = (process.env.SHOPIFY_CLIENT_SECRET || '').trim();
+
+    if (clientId && clientSecret) {
+      const now = Date.now();
+      if (!forceRefresh && cachedShopifyToken && cachedShopifyToken.expiresAtMs > now + 60_000) {
+        return cachedShopifyToken.token;
+      }
+
+      const tokenUrl = `https://${shopDomain}/admin/oauth/access_token`;
+      const formBody = new URLSearchParams({
+        grant_type: 'client_credentials',
+        client_id: clientId,
+        client_secret: clientSecret
+      });
+
+      const tokenRes = await fetch(tokenUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: formBody.toString()
+      });
+
+      const rawTokenText = await tokenRes.text();
+      if (!tokenRes.ok) {
+        throw new Error(
+          `Shopify OAuth client_credentials falló (${tokenRes.status}): ${rawTokenText.slice(0, 240)}`
+        );
+      }
+
+      const tokenJson = JSON.parse(rawTokenText) as { access_token?: string; expires_in?: number };
+      if (!tokenJson.access_token) {
+        throw new Error('Shopify OAuth no devolvió access_token.');
+      }
+
+      const ttlSec = typeof tokenJson.expires_in === 'number' && tokenJson.expires_in > 120
+        ? tokenJson.expires_in
+        : 82_800;
+      cachedShopifyToken = {
+        token: tokenJson.access_token,
+        expiresAtMs: Date.now() + ttlSec * 1000
+      };
+      return cachedShopifyToken.token;
+    }
+
+    const staticToken = (process.env.SHOPIFY_ADMIN_ACCESS_TOKEN || '').trim();
+    if (!staticToken) {
+      throw new Error('Faltan credenciales de Shopify (SHOPIFY_CLIENT_ID/SHOPIFY_CLIENT_SECRET o SHOPIFY_ADMIN_ACCESS_TOKEN).');
+    }
+    return staticToken;
+  }
+
   app.post('/api/storefront/cod-order', async (req: Request, res: Response) => {
     try {
       const body = (req.body || {}) as Record<string, unknown>;
@@ -1244,27 +1298,25 @@ export async function createDropiShieldApp(options?: {
       const shopDomain = (process.env.SHOPIFY_STORE_DOMAIN || 'ymyrez-n4.myshopify.com')
         .replace(/^https?:\/\//i, '')
         .replace(/\/+$/, '');
-      const adminToken = (process.env.SHOPIFY_ADMIN_ACCESS_TOKEN || '').trim();
-
-      if (!adminToken) {
-        res.status(500).json({
-          ok: false,
-          error: 'SHOPIFY_ADMIN_ACCESS_TOKEN no configurado en el servidor.'
-        });
-        return;
-      }
-
-      const apiVersion = process.env.SHOPIFY_API_VERSION || '2026-04';
+      const apiVersion = process.env.SHOPIFY_API_VERSION || '2026-10';
       const shopifyUrl = `https://${shopDomain}/admin/api/${apiVersion}/orders.json`;
 
-      const shopifyRes = await fetch(shopifyUrl, {
-        method: 'POST',
-        headers: {
-          'X-Shopify-Access-Token': adminToken,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ order: orderInput })
-      });
+      const postOrder = async (forceRefresh: boolean) => {
+        const token = await resolveShopifyAdminToken(shopDomain, forceRefresh);
+        return fetch(shopifyUrl, {
+          method: 'POST',
+          headers: {
+            'X-Shopify-Access-Token': token,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ order: orderInput })
+        });
+      };
+
+      let shopifyRes = await postOrder(false);
+      if (shopifyRes.status === 401 && process.env.SHOPIFY_CLIENT_ID && process.env.SHOPIFY_CLIENT_SECRET) {
+        shopifyRes = await postOrder(true);
+      }
 
       const rawText = await shopifyRes.text();
       let parsed: Record<string, unknown> = {};
@@ -1275,7 +1327,6 @@ export async function createDropiShieldApp(options?: {
       }
 
       if (!shopifyRes.ok) {
-        console.error('[Storefront COD] Shopify Admin API error:', shopifyRes.status, JSON.stringify(parsed));
         res.status(shopifyRes.status).json({
           ok: false,
           error: 'Shopify Admin API rechazó la creación de la orden.',
