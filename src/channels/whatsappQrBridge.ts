@@ -61,6 +61,9 @@ export class WhatsAppQrBridge {
   private readonly settingsFilePath: string;
   private onInboundReply?: WaInboundReplyHandler;
   private onStateChange?: () => void;
+  private onAuthPersist?: (bundle: { files: Record<string, string>; testRecipientPhone: string }) => void;
+  private onAuthClear?: () => void;
+  private persistDebounceTimer: ReturnType<typeof setTimeout> | null = null;
   private activeConversationByJid = new Map<
     string,
     { orderOrNovedadId: string; scriptType: string; options?: string[] }
@@ -119,6 +122,72 @@ export class WhatsAppQrBridge {
 
   public setStateChangeListener(listener: () => void): void {
     this.onStateChange = listener;
+  }
+
+  public setAuthPersistenceHooks(
+    onPersist: (bundle: { files: Record<string, string>; testRecipientPhone: string }) => void,
+    onClear: () => void
+  ): void {
+    this.onAuthPersist = onPersist;
+    this.onAuthClear = onClear;
+  }
+
+  public hasLocalAuth(): boolean {
+    return fs.existsSync(path.join(this.authDir, 'creds.json'));
+  }
+
+  public restoreAuthFromVault(bundle: { files?: Record<string, string>; testRecipientPhone?: string } | null): boolean {
+    if (!bundle || !bundle.files || !bundle.files['creds.json']) return false;
+    try {
+      fs.mkdirSync(this.authDir, { recursive: true });
+      for (const [fname, content] of Object.entries(bundle.files)) {
+        if (!fname || fname.includes('..') || fname.includes('/') || fname.includes('\\')) continue;
+        fs.writeFileSync(path.join(this.authDir, fname), content, 'utf8');
+      }
+      if (bundle.testRecipientPhone && bundle.testRecipientPhone.trim()) {
+        this.testRecipientPhone = bundle.testRecipientPhone.trim();
+        this.savePersistedTestPhone(this.testRecipientPhone);
+      }
+      if (!process.env.VITEST) {
+        void this.startOrReconnect();
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private scheduleVaultBackup(): void {
+    if (process.env.VITEST || !this.onAuthPersist) return;
+    if (this.persistDebounceTimer) clearTimeout(this.persistDebounceTimer);
+    this.persistDebounceTimer = setTimeout(() => {
+      this.persistDebounceTimer = null;
+      try {
+        if (!fs.existsSync(path.join(this.authDir, 'creds.json'))) return;
+        const entries = fs.readdirSync(this.authDir);
+        const filesMap: Record<string, string> = {};
+        let totalBytes = 0;
+        // Always include creds.json first, then essential session/sync/pre-key files up to 400KB raw
+        const sorted = entries.sort((a, b) => (a === 'creds.json' ? -1 : b === 'creds.json' ? 1 : a.localeCompare(b)));
+        for (const fname of sorted) {
+          if (!fname.endsWith('.json')) continue;
+          const full = path.join(this.authDir, fname);
+          const stat = fs.statSync(full);
+          if (!stat.isFile() || stat.size > 120_000) continue;
+          if (fname !== 'creds.json' && totalBytes + stat.size > 400_000) continue;
+          filesMap[fname] = fs.readFileSync(full, 'utf8');
+          totalBytes += stat.size;
+        }
+        if (filesMap['creds.json']) {
+          this.onAuthPersist?.({
+            files: filesMap,
+            testRecipientPhone: this.testRecipientPhone || this.getConnectedPhoneDigits()
+          });
+        }
+      } catch {
+        // Non-fatal
+      }
+    }, 1500);
   }
 
   public setTestRecipientPhone(phone: string, persist = true): void {
@@ -278,7 +347,10 @@ export class WhatsAppQrBridge {
       });
 
       this.sock = sock;
-      sock.ev.on('creds.update', saveCreds);
+      sock.ev.on('creds.update', async () => {
+        await saveCreds();
+        this.scheduleVaultBackup();
+      });
 
       sock.ev.on('connection.update', async (update) => {
         const { connection, lastDisconnect, qr } = update;
@@ -298,6 +370,7 @@ export class WhatsAppQrBridge {
           const rawId = sock.user?.id || '';
           const phonePart = rawId.split(':')[0].split('@')[0];
           this.connectedPhone = phonePart ? `+${phonePart}` : 'Vinculado';
+          this.scheduleVaultBackup();
           this.onStateChange?.();
         }
 
@@ -506,6 +579,7 @@ export class WhatsAppQrBridge {
       this.qrDataUrl = null;
       this.connectedPhone = null;
       this.clearAuthFolder();
+      this.onAuthClear?.();
     }
   }
 

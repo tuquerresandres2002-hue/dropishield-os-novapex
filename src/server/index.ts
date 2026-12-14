@@ -31,6 +31,13 @@ async function bootstrap() {
     console.log(`Modo actual                      : ${telemetry.mode}`);
     console.log(`Dropi MCP URL                    : ${telemetry.mcpEndpoint} (1 Sesión)`);
     console.log('===================================================================');
+
+    const publicUrl = (process.env.APP_PUBLIC_URL || '').trim().replace(/\/+$/, '');
+    if (publicUrl && !process.env.VITEST) {
+      setInterval(() => {
+        fetch(`${publicUrl}/api/health`).catch(() => {});
+      }, 11 * 60 * 1000).unref();
+    }
   });
 }
 

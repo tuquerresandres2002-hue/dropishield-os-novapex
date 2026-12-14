@@ -28,10 +28,11 @@ interface PendingPkceSession {
   createdAt: number;
 }
 
-interface PersistedOAuthSession {
+export interface PersistedOAuthSession {
   accessToken: string;
   refreshToken?: string;
   clientId?: string;
+  tokenEndpoint?: string;
   obtainedAt: string;
 }
 
@@ -61,6 +62,10 @@ export class DropiOfficialMcpQueue {
   private readonly mcpUrl: string;
   private readonly oauthIssuerUrl: string;
   private accessToken: string;
+  private refreshToken?: string;
+  private oauthClientId?: string;
+  private oauthTokenEndpoint?: string;
+  private onOAuthSessionPersist?: (session: PersistedOAuthSession) => void;
   private sandboxMode: boolean;
 
   // Strict FIFO Single-Session Queue State
@@ -105,9 +110,12 @@ export class DropiOfficialMcpQueue {
     this.catalogItems = options.catalogItems || [];
     this.countriesRegistry = options.countriesRegistry;
 
-    const persistedToken = this.loadPersistedOAuthToken();
+    const persistedSession = this.loadPersistedOAuthSession();
     this.accessToken =
-      options.accessToken ?? persistedToken ?? process.env.DROPI_OAUTH_ACCESS_TOKEN ?? '';
+      options.accessToken ?? persistedSession?.accessToken ?? process.env.DROPI_OAUTH_ACCESS_TOKEN ?? '';
+    this.refreshToken = persistedSession?.refreshToken;
+    this.oauthClientId = persistedSession?.clientId;
+    this.oauthTokenEndpoint = persistedSession?.tokenEndpoint;
 
     if (typeof options.sandboxMode === 'boolean') {
       this.sandboxMode = options.sandboxMode;
@@ -142,6 +150,54 @@ export class DropiOfficialMcpQueue {
 
   public hasLiveToken(): boolean {
     return Boolean(this.accessToken);
+  }
+
+  public setOAuthSessionPersistListener(listener: (session: PersistedOAuthSession) => void): void {
+    this.onOAuthSessionPersist = listener;
+  }
+
+  public restoreExternalOAuthSession(session: PersistedOAuthSession | null): boolean {
+    if (!session || !session.accessToken) return false;
+    this.accessToken = session.accessToken;
+    this.refreshToken = session.refreshToken;
+    this.oauthClientId = session.clientId;
+    this.oauthTokenEndpoint = session.tokenEndpoint;
+    this.sandboxMode = false;
+    this.mcpClient = null;
+    this.savePersistedOAuthSession(session, false);
+    return true;
+  }
+
+  private async tryRefreshAccessToken(): Promise<boolean> {
+    if (!this.refreshToken || !this.oauthClientId) return false;
+    try {
+      const endpoint = this.oauthTokenEndpoint || `${this.oauthIssuerUrl}/oauth/token`;
+      const form = new URLSearchParams();
+      form.set('grant_type', 'refresh_token');
+      form.set('client_id', this.oauthClientId);
+      form.set('refresh_token', this.refreshToken);
+      const resp = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: form.toString()
+      });
+      if (!resp.ok) return false;
+      const data = (await resp.json()) as { access_token?: string; refresh_token?: string };
+      if (!data.access_token) return false;
+      this.accessToken = data.access_token;
+      if (data.refresh_token) this.refreshToken = data.refresh_token;
+      this.mcpClient = null;
+      this.savePersistedOAuthSession({
+        accessToken: this.accessToken,
+        refreshToken: this.refreshToken,
+        clientId: this.oauthClientId,
+        tokenEndpoint: endpoint,
+        obtainedAt: new Date().toISOString()
+      });
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   /**
@@ -319,10 +375,14 @@ export class DropiOfficialMcpQueue {
     this.sandboxMode = false;
     this.mcpClient = null;
 
+    this.refreshToken = tokenData.refresh_token;
+    this.oauthClientId = pending.clientId;
+    this.oauthTokenEndpoint = pending.tokenEndpoint;
     this.savePersistedOAuthSession({
       accessToken: tokenData.access_token,
       refreshToken: tokenData.refresh_token,
       clientId: pending.clientId,
+      tokenEndpoint: pending.tokenEndpoint,
       obtainedAt: new Date().toISOString()
     });
 
@@ -393,7 +453,18 @@ export class DropiOfficialMcpQueue {
       }
     });
 
-    await client.connect(transport);
+    try {
+      await client.connect(transport);
+    } catch (firstErr) {
+      const refreshed = await this.tryRefreshAccessToken();
+      if (!refreshed) throw firstErr;
+      const retryTransport = new StreamableHTTPClientTransport(new URL(this.mcpUrl), {
+        requestInit: {
+          headers: { Authorization: `Bearer ${this.accessToken}` }
+        }
+      });
+      await client.connect(retryTransport);
+    }
     const toolsResp = await client.listTools();
     this.discoveredTools = (toolsResp.tools || []).map((t) => t.name);
     this.mcpClient = client;
@@ -624,26 +695,34 @@ export class DropiOfficialMcpQueue {
     return null;
   }
 
-  private loadPersistedOAuthToken(): string | undefined {
-    if (!this.oauthSessionFilePath || !fs.existsSync(this.oauthSessionFilePath)) return undefined;
+  private loadPersistedOAuthSession(): PersistedOAuthSession | null {
+    if (!this.oauthSessionFilePath || !fs.existsSync(this.oauthSessionFilePath)) return null;
     try {
       const parsed = JSON.parse(
         fs.readFileSync(this.oauthSessionFilePath, 'utf8')
       ) as PersistedOAuthSession;
-      return parsed.accessToken || undefined;
+      return parsed?.accessToken ? parsed : null;
     } catch {
-      return undefined;
+      return null;
     }
   }
 
-  private savePersistedOAuthSession(session: PersistedOAuthSession): void {
-    if (!this.oauthSessionFilePath) return;
-    try {
-      const dir = path.dirname(this.oauthSessionFilePath);
-      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-      fs.writeFileSync(this.oauthSessionFilePath, JSON.stringify(session, null, 2), 'utf8');
-    } catch {
-      // Ignore write failures in read-only environments
+  private savePersistedOAuthSession(session: PersistedOAuthSession, notifyVault = true): void {
+    if (this.oauthSessionFilePath) {
+      try {
+        const dir = path.dirname(this.oauthSessionFilePath);
+        if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(this.oauthSessionFilePath, JSON.stringify(session, null, 2), 'utf8');
+      } catch {
+        // Ignore write failures in read-only environments
+      }
+    }
+    if (notifyVault && this.onOAuthSessionPersist) {
+      try {
+        this.onOAuthSessionPersist(session);
+      } catch {
+        // Non-fatal
+      }
     }
   }
 

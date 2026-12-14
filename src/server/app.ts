@@ -24,6 +24,8 @@ import { WhatsAppService } from '../channels/whatsappCloudApi.js';
 import { WhatsAppQrBridge } from '../channels/whatsappQrBridge.js';
 import { TelegramP0Bot } from '../channels/telegramP0Bot.js';
 import { HITLAuthorizationError, signHitlToken, verifyHitlToken } from '../utils/hitlCrypto.js';
+import { ShopifySessionVault } from '../utils/shopifySessionVault.js';
+import type { PersistedOAuthSession } from '../mcp/dropiMcpQueue.js';
 
 interface SandboxDatasetFile {
   metadata: Record<string, unknown>;
@@ -91,7 +93,39 @@ export async function createDropiShieldApp(options?: {
     oauthSessionFilePath: path.resolve(rootDir, 'data/oauth-session.json')
   });
 
+  const sessionVault = new ShopifySessionVault();
   const whatsappQrBridge = new WhatsAppQrBridge(rootDir);
+
+  if (sessionVault.isEnabled()) {
+    dropiQueue.setOAuthSessionPersistListener((session) => {
+      void sessionVault.saveEncryptedJson('dropi_oauth_session', session);
+    });
+    whatsappQrBridge.setAuthPersistenceHooks(
+      (bundle) => {
+        void sessionVault.saveEncryptedJson('wa_qr_auth_bundle', bundle);
+      },
+      () => {
+        void sessionVault.deleteKey('wa_qr_auth_bundle');
+      }
+    );
+
+    // Auto-restore Dropi OAuth & WhatsApp QR sessions from encrypted Shopify Vault after Render restarts
+    if (!dropiQueue.hasLiveToken()) {
+      const savedOAuth = await sessionVault.loadEncryptedJson<PersistedOAuthSession>('dropi_oauth_session');
+      if (savedOAuth?.accessToken) {
+        dropiQueue.restoreExternalOAuthSession(savedOAuth);
+      }
+    }
+    if (!whatsappQrBridge.hasLocalAuth()) {
+      const savedWa = await sessionVault.loadEncryptedJson<{
+        files?: Record<string, string>;
+        testRecipientPhone?: string;
+      }>('wa_qr_auth_bundle');
+      if (savedWa?.files?.['creds.json']) {
+        whatsappQrBridge.restoreAuthFromVault(savedWa);
+      }
+    }
+  }
   let composioBridge = new ComposioBridge(structuredClone(rawDataset.activeAdSets));
   let whatsappService = new WhatsAppService(whatsappQrBridge);
   let telegramBot = new TelegramP0Bot();
